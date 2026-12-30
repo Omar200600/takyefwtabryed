@@ -1,1 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر النخبة للإلكترونيات والصيانة</title>
+    <!-- تحميل مكتبة Tailwind CSS للتصميم العصري والمتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Cairo العربي الجميل -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            scroll-behavior: smooth;
+        }
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 4px;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(59, 130, 246, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
 
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- الشعار -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center shadow-md">
+                        <i class="fa-solid fa-microchip text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-lg sm:text-xl text-slate-900 leading-tight">النخبة تك</h1>
+                        <p class="text-[11px] text-slate-500 font-semibold">للإلكترونيات • الجملة والتجزئة • الصيانة</p>
+                    </div>
+                </div>
+
+                <!-- زر السلة والتواصل -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <a href="#maintenance" class="hidden md:inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-blue-600 transition px-3 py-2 rounded-lg hover:bg-blue-50">
+                        <i class="fa-solid fa-screwdriver-wrench"></i> قسم الصيانة
+                    </a>
+                    <button onclick="toggleCart()" class="relative bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition shadow-sm">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="hidden sm:inline">السلة</span>
+                        <span id="cart-count" class="bg-amber-400 text-slate-900 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- القسم الترحيبي (Hero Section) -->
+    <section class="bg-gradient-to-l from-slate-900 via-blue-950 to-slate-900 text-white py-12 sm:py-16 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+            <div class="md:w-3/5 space-y-4 text-center md:text-right">
+                <span class="inline-block bg-blue-500/20 text-blue-300 border border-blue-400/30 px-3 py-1 rounded-full text-xs font-bold">
+                    🚚 توصيل داخل المحافظة وشحن للمحافظات المجاورة
+                </span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
+                    كل ما تحتاجه من <span class="text-blue-400">التقنية والأجهزة</span> في مكان واحد
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                    هواتف ذكية، لابتوبات، أجهزة لوحية، كاميرات مراقبة، غسالات، إكسسوارات أصلية، وقطع غيار بأسعار الجملة والتجزئة — مع فرع متكامل لصيانة الهواتف والكمبيوتر.
+                </p>
+                <div class="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
+                    <a href="#products-section" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 py-3 rounded-xl transition shadow-lg shadow-blue-600/30 flex items-center gap-2">
+                        <i class="fa-solid fa-bag-shopping"></i> تصفح المنتجات
+                    </a>
+                    <button onclick="openWholesaleModal()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold px-6 py-3 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-boxes-stacked"></i> طلبات الجملة
+                    </button>
+                </div>
+            </div>
+            <!-- بطاقة سريعة للمميزات -->
+            <div class="md:w-2/5 w-full grid grid-cols-2 gap-3">
+                <div class="bg-white/10 backdrop-blur border border-white/10 p-4 rounded-2xl text-center">
+                    <i class="fa-solid fa-mobile-screen-button text-2xl text-blue-400 mb-2"></i>
+                    <h3 class="font-bold text-sm">أجهزة أصلية</h3>
+                    <p class="text-xs text-slate-300 mt-1">ضمان حقيقي ومضمون</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-white/10 p-4 rounded-2xl text-center">
+                    <i class="fa-solid fa-tags text-2xl text-amber-400 mb-2"></i>
+                    <h3 class="font-bold text-sm">جملة وتجزئة</h3>
+                    <p class="text-xs text-slate-300 mt-1">أسعار منافسة للسوق</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-white/10 p-4 rounded-2xl text-center">
+                    <i class="fa-solid fa-screwdriver-wrench text-2xl text-emerald-400 mb-2"></i>
+                    <h3 class="font-bold text-sm">صيانة فورية</h3>
+                    <p class="text-xs text-slate-300 mt-1">هواتف ولابتوبات</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-white/10 p-4 rounded-2xl text-center">
+                    <i class="fa-solid fa-truck-fast text-2xl text-purple-400 mb-2"></i>
+                    <h3 class="font-bold text-sm">شحن سريع</h3>
+                    <p class="text-xs text-slate-300 mt-1">للمحافظات القريبة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم المنتجات والتصفية -->
+    <main id="products-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full">
+        <!-- شريط البحث -->
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+            <h2 class="text-2xl font-extrabold text-slate-900">تصفح الأقسام والمنتجات</h2>
+            <div class="relative w-full md:w-80">
+                <input type="text" id="search-input" oninput="filterProducts()" placeholder="ابحث عن هاتف، لابتوب، شاحن، قطعة غيار..." class="w-full bg-white border border-slate-300 rounded-xl py-2.5 pr-10 pl-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-3.5 text-slate-400"></i>
+            </div>
+        </div>
+
+        <!-- أزرار الأقسام (Categories) -->
+        <div id="category-buttons" class="flex flex-wrap gap-2 mb-8 pb-2">
+            <!-- يتم توليدها تلقائياً عبر الجافاسكربت -->
+        </div>
+
+        <!-- شبكة المنتجات -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- يتم توليد البطاقات تلقائياً -->
+        </div>
+
+        <!-- رسالة عند عدم وجود نتائج -->
+        <div id="no-results" class="hidden text-center py-12">
+            <i class="fa-solid fa-box-open text-5xl text-slate-300 mb-3"></i>
+            <p class="text-slate-500 font-bold">لم نجد منتجات مطابقة لبحثك.</p>
+        </div>
+    </main>
+
+    <!-- قسم فرع الصيانة وقطع الغيار -->
+    <section id="maintenance" class="bg-white border-t border-slate-200 py-12 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="bg-gradient-to-l from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-3 md:w-2/3">
+                    <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-bold">
+                        <i class="fa-solid fa-wrench"></i> فرع الصيانة المتخصص
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">صيانة شاملة للهواتف والكمبيوتر + قطع غيار أصلية</h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        نوفر صيانة فورية ومتقنة للهواتف الذكية وأجهزة اللابتوب والكمبيوتر، بالإضافة إلى جميع قطع الغيار (أقراص صلبة SSD/HDD، شاشات، بطاريات، لوحات أم، رامات، وغيرها).
+                    </p>
+                </div>
+                <div class="md:w-1/3 flex justify-center md:justify-end w-full">
+                    <button onclick="requestMaintenance()" class="w-full md:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-xl"></i> احجز صيانة أو اطلب قطعة غيار
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- التذييل (Footer) -->
+    <footer class="bg-slate-900 text-slate-300 py-8 px-4 text-center text-sm">
+        <div class="max-w-7xl mx-auto space-y-2">
+            <p class="font-bold text-white text-base">متجر النخبة للإلكترونيات والصيانة</p>
+            <p class="text-slate-400">مبيعات الجملة والتجزئة • توصيل داخل المحافظة وشحن للمحافظات القريبة</p>
+            <p class="text-xs text-slate-500 pt-2">سيتم إضافة الصور والأسعار الحقيقية فور اعتمادها من المحل • جاهز للترقية للنسخة ثلاثية الأبعاد (3D)</p>
+        </div>
+    </footer>
+
+    <!-- سلة المشتريات الجانبية (Cart Drawer) -->
+    <div id="cart-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden justify-end">
+        <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+            <div class="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h3 class="font-extrabold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping text-blue-600"></i> سلة الطلبات
+                </h3>
+                <button onclick="toggleCart()" class="text-slate-500 hover:text-red-500 p-2 rounded-lg">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div id="cart-items" class="p-4 flex-grow overflow-y-auto space-y-3">
+                <!-- عناصر السلة -->
+            </div>
+            <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+                <div class="flex justify-between items-center text-sm font-bold">
+                    <span>عدد الأصناف المختارة:</span>
+                    <span id="cart-total-items" class="text-blue-600 text-base">0</span>
+                </div>
+                <button onclick="sendOrderViaWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-md">
+                    <i class="fa-brands fa-whatsapp text-xl"></i> إرسال الطلب عبر واتساب للاستفسار عن السعر
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة تنبيه مخصصة (بديل alert) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-bold flex items-center gap-2 hidden z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <script>
+        // رقم الواتساب الخاص بك (عدّله لرقمك الحقيقي لاحقاً)
+        const WHATSAPP_NUMBER = "967770000000";
+
+        // قائمة الأقسام
+        const categories = [
+            { id: 'all', name: 'الكل', icon: 'fa-border-all' },
+            { id: 'phones', name: 'هواتف ذكية', icon: 'fa-mobile-screen' },
+            { id: 'laptops', name: 'لابتوبات', icon: 'fa-laptop' },
+            { id: 'tablets', name: 'أجهزة لوحية', icon: 'fa-tablet-screen-button' },
+            { id: 'cameras', name: 'كاميرات مراقبة', icon: 'fa-video' },
+            { id: 'appliances', name: 'غسالات وكهربائيات', icon: 'fa-plug' },
+            { id: 'accessories', name: 'شواحن وإكسسوارات', icon: 'fa-headphones' },
+            { id: 'parts', name: 'قطع غيار كمبيوتر وهواتف', icon: 'fa-hard-drive' }
+        ];
+
+        // بيانات المنتجات (نماذج أولية جاهزة للتعديل بالصور والأسعار الحقيقية لاحقاً)
+        const products = [
+            { id: 1, name: 'هاتف سامسونج جالاكسي (مختلف الموديلات)', category: 'phones', badge: 'تجزئة / جملة', desc: 'أحدث هواتف سامسونج الأصلية بذاكرات متعددة وضمان حقيقي.', icon: 'fa-mobile-screen-button', color: 'bg-blue-100 text-blue-700' },
+            { id: 2, name: 'هواتف ذكية متنوعة (شاومي، أوبو، آيفون...)', category: 'phones', badge: 'متوفر الآن', desc: 'تشكيلة واسعة تناسب جميع الميزانيات مع ملحقاتها.', icon: 'fa-mobile-retro', color: 'bg-indigo-100 text-indigo-700' },
+            { id: 3, name: 'لابتوبات للعمل والدراسة والألعاب', category: 'laptops', badge: 'مطلوب جداً', desc: 'لابتوبات (Dell, HP, Lenovo) بمواصفات قوية للطلاب والشركات.', icon: 'fa-laptop', color: 'bg-slate-200 text-slate-800' },
+            { id: 4, name: 'أجهزة لوحية سامسونج تاب (وغيرها)', category: 'tablets', badge: 'ضمان رسمي', desc: 'مثالية للدراسة، التصفح، والأطفال بمقاسات شاشة مختلفة.', icon: 'fa-tablet-screen-button', color: 'bg-cyan-100 text-cyan-700' },
+            { id: 5, name: 'أنظمة وكاميرات مراقبة داخلية وخارجية', category: 'cameras', badge: 'عرض خاص', desc: 'كاميرات دقة عالية مع أجهزة تسجيل وحماية متكاملة للمحلات والمنازل.', icon: 'fa-video', color: 'bg-purple-100 text-purple-700' },
+            { id: 6, name: 'غسالات ملابس وأجهزة كهربائية منزلية', category: 'appliances', badge: 'جودة عالية', desc: 'غسالات أوتوماتيك وعادية بأحجام متعددة وبأسعار منافسة.', icon: 'fa-soap', color: 'bg-teal-100 text-teal-700' },
+            { id: 7, name: 'شواحن سريعة وكيابل أصلية', category: 'accessories', badge: 'الأكثر مبيعاً', desc: 'شواحن جدارية وشواحن سيارة وكيابل شحن سريع لجميع الهواتف.', icon: 'fa-bolt', color: 'bg-amber-100 text-amber-700' },
+            { id: 8, name: 'أغلفة (كفرات) وحماية شاشات وسماعات', category: 'accessories', badge: 'جملة وتجزئة', desc: 'تشكيلة عصرية من الأغلفة الواقية ولاصقات الحماية والإكسسوارات.', icon: 'fa-headphones', color: 'bg-rose-100 text-rose-700' },
+            { id: 9, name: 'أقراص صلبة (SSD / HDD) وقطع كمبيوتر', category: 'parts', badge: 'قطع أصلية', desc: 'تطوير سرعة الكمبيوتر واللابتوب بأقراص SSD ورامات وقطع غيار.', icon: 'fa-hard-drive', color: 'bg-emerald-100 text-emerald-700' },
+            { id: 10, name: 'قطع غيار هواتف (شاشات، بطاريات، فلاتات)', category: 'parts', badge: 'فرع الصيانة', desc: 'قطع غيار عالية الجودة لجميع موديلات الهواتف مع إمكانية التركيب.', icon: 'fa-microchip', color: 'bg-orange-100 text-orange-700' }
+        ];
+
+        let activeCategory = 'all';
+        let cart = [];
+
+        // تشغيل الدوال عند تحميل الصفحة
+        window.onload = function() {
+            renderCategories();
+            renderProducts();
+        };
+
+        // عرض أزرار الأقسام
+        function renderCategories() {
+            const container = document.getElementById('category-buttons');
+            container.innerHTML = categories.map(cat => `
+                <button onclick="selectCategory('${cat.id}')"
+                    class="px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition border ${activeCategory === cat.id ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                    <i class="fa-solid ${cat.icon}"></i>
+                    <span>${cat.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectCategory(catId) {
+            activeCategory = catId;
+            renderCategories();
+            filterProducts();
+        }
+
+        // عرض المنتجات مع البحث والتصفية
+        function renderProducts(list = products) {
+            const grid = document.getElementById('products-grid');
+            const noResults = document.getElementById('no-results');
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+
+            grid.innerHTML = list.map(item => `
+                <div class="product-card bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300">
+                    <div>
+                        <div class="h-40 ${item.color} flex flex-col items-center justify-center relative">
+                            <span class="absolute top-3 right-3 bg-white/90 text-slate-800 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">${item.badge}</span>
+                            <i class="fa-solid ${item.icon} text-5xl opacity-90"></i>
+                            <span class="text-[11px] font-semibold mt-2 opacity-75">صورة توضيحية (تُحدّث لاحقاً)</span>
+                        </div>
+                        <div class="p-4 space-y-2">
+                            <h3 class="font-extrabold text-slate-900 text-base leading-snug">${item.name}</h3>
+                            <p class="text-slate-500 text-xs leading-relaxed">${item.desc}</p>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-0 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1.5 rounded-lg">السعر: عند التواصل</span>
+                        <button onclick="addToCart(${item.id})" class="bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> أضف للسلة
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const filtered = products.filter(p => {
+                const matchCat = activeCategory === 'all' || p.category === activeCategory;
+                const matchQuery = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+            renderProducts(filtered);
+        }
+
+        // إدارة السلة
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            const existing = cart.find(c => c.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`تمت إضافة "${product.name}" إلى السلة`);
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(c => c.id !== productId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-count').textContent = count;
+            document.getElementById('cart-total-items').textContent = count;
+
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-slate-400">
+                    <i class="fa-solid fa-cart-arrow-down text-4xl mb-2"></i>
+                    <p class="font-bold text-sm">السلة فارغة حالياً</p>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-900">${item.name}</h4>
+                        <span class="text-xs text-slate-500">الكمية: ${item.qty}</span>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:bg-red-50 p-2 rounded-lg text-sm">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        // إرسال الطلب عبر واتساب
+        function sendOrderViaWhatsApp() {
+            if (cart.length === 0) {
+                showToast('أضف منتجات إلى السلة أولاً');
+                return;
+            }
+            let message = "السلام عليكم، أرغب بالاستفسار عن الأسعار والتوفر للمنتجات التالية:\n";
+            cart.forEach((item, index) => {
+                message += `${index + 1}. ${item.name} (العدد: ${item.qty})\n`;
+            });
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        function requestMaintenance() {
+            const message = "السلام عليكم، أرغب بالاستفسار عن خدمة صيانة / قطعة غيار لهاتف أو كمبيوتر.";
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function openWholesaleModal() {
+            const message = "السلام عليكم، أنا صاحب محل / تاجر وأرغب بالاستفسار عن أسعار الجملة.";
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = text;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+    </script>
+</body>
+</html>
