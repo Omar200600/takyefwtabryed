@@ -3,1023 +3,809 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المساعد الافتراضي للأستاذ عمر حسان عبره - دورة التكييف والتبريد</title>
-  <!-- Tailwind CSS -->
+  <title>دورة التكييف والتبريد الشاملة — الأستاذ عمر حسان عبره</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Font: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background-color: #FEF9EE;
-      color: #1E293B;
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 55%, #f0f9ff 100%);
+      color: #0f172a;
     }
-    .chat-bg {
-      background-color: #FFFBEB;
-      background-image: radial-gradient(#FDE68A 0.8px, transparent 0.8px);
-      background-size: 18px 18px;
-    }
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #FEF3C7; }
-    ::-webkit-scrollbar-thumb { background: #10B981; border-radius: 999px; }
-    @media print {
-      body * { visibility: hidden; }
-      #certModalContent, #certModalContent * { visibility: visible; }
-      #certModalContent {
-        position: fixed; inset: 0; width: 100%; max-width: 100%;
-        box-shadow: none !important; border: 4px solid #059669 !important;
-      }
-      .no-print { display: none !important; }
-    }
-    /* ===== إطار المساعدة الافتراضية المتحركة (4x3 Sprite Sheet) ===== */
-    .assistant-sprite {
+
+    /* إطار المساعدة الافتراضية المتحركة (4x3 Sprite Sheet) بدون زحف يمين/يسار */
+    .avatar-sprite {
+      width: 100%;
+      height: 100%;
       background-image: url('https://raw.githubusercontent.com/Omar200600/takyefwtabryed/refs/heads/main/assistant.jpeg');
       background-size: 400% 300%;
-      background-position: 0% 0%;
       background-repeat: no-repeat;
-      transition: none !important;
-      transform: none !important;
-      animation: none !important;
+      transition: none;
+      transform: translateZ(0);
     }
-    .assistant-speaking-ring {
-      box-shadow: 0 0 0 3px #FDE047, 0 0 12px rgba(16, 185, 129, 0.55);
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
     }
-    .assistant-speaking-ring {
-      box-shadow: 0 0 0 3px #FDE047, 0 0 14px rgba(16, 185, 129, 0.7);
+    .speaking-dot {
+      animation: pulseDot 0.9s infinite ease-in-out;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
     }
   </style>
 </head>
-<body class="h-screen overflow-hidden flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- ===== الشريط العلوي (Header) ===== -->
-  <header class="bg-gradient-to-l from-[#059669] via-[#10B981] to-[#0284C7] text-white shadow-md z-20 shrink-0">
-    <div class="max-w-6xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-      <!-- معلومات المدرب -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <button id="toggleSidebarBtn" onclick="toggleSidebar()" class="md:hidden w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-lg shrink-0" title="قائمة الدروس">
-          ☰
-        </button>
-        <div class="w-10 h-10 rounded-full bg-[#FEF3C7] text-[#059669] border-2 border-[#F59E0B] flex items-center justify-center font-extrabold text-lg shrink-0 shadow-sm">
-          ع
+  <!-- الشريط العلوي -->
+  <header class="no-print bg-gradient-to-l from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="relative w-16 h-14 sm:w-20 sm:h-16 rounded-2xl overflow-hidden border-2 border-amber-300 bg-slate-900 shadow shrink-0">
+          <div id="avatarSprite" class="avatar-sprite" style="background-position: 0% 0%;"></div>
+          <span id="speakingBadge" class="hidden absolute bottom-1 left-1 w-2.5 h-2.5 rounded-full bg-emerald-400 speaking-dot"></span>
         </div>
-        <div class="min-w-0">
-          <h1 class="font-extrabold text-sm sm:text-base truncate leading-tight">المساعد الافتراضي للأستاذ عمر حسان عبره</h1>
-          <p class="text-[11px] sm:text-xs text-emerald-50 flex items-center gap-1.5">
-            <span class="inline-block w-2 h-2 rounded-full bg-[#FDE047] animate-pulse"></span>
-            دورة التكييف والتبريد الشاملة • متصل الآن
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-extrabold leading-tight">دورة التكييف والتبريد الشاملة</h1>
+            <span class="text-[10px] sm:text-xs bg-amber-400 text-slate-950 font-bold px-2 py-0.5 rounded-full">تفاعلي</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-emerald-100">
+            المساعدة الافتراضية • بإشراف <strong class="text-amber-300">الأستاذ عمر حسان عبره</strong>
           </p>
         </div>
       </div>
 
-      <!-- أزرار التحكم -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="voiceToggleBtn" onclick="toggleVoice()" class="px-2.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs font-bold flex items-center gap-1 transition" title="تشغيل/إيقاف الصوت الناطق">
-          <span id="voiceIcon">🔊</span>
-          <span class="hidden sm:inline">الصوت</span>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="toggleVoiceBtn" onclick="toggleVoice()" type="button"
+          class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl shadow transition">
+          🔊 الصوت مفعّل
         </button>
-        <button onclick="openCertificateModal()" class="px-2.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition">
-          🏆 <span class="hidden sm:inline">الشهادة</span>
+        <button onclick="openUnlockModal()" type="button"
+          class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl shadow transition">
+          🔑 تفعيل الدورة
         </button>
-        <button onclick="openResetModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-xs font-bold flex items-center justify-center transition" title="إعادة البدء">
-          ↺
+        <button onclick="openFinalExamModal()" type="button"
+          class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-white/25 transition">
+          🏆 الاختبار والشهادة
         </button>
       </div>
-    </div>
-
-    <!-- شريط التقدم -->
-    <div class="bg-emerald-900/20 h-1.5 w-full">
-      <div id="progressBar" class="bg-[#FDE047] h-full transition-all duration-500" style="width: 0%;"></div>
     </div>
   </header>
 
-  <!-- ===== المحتوى الرئيسي ===== -->
-  <div class="flex-1 flex overflow-hidden max-w-6xl w-full mx-auto bg-white shadow-lg">
+  <!-- المحتوى الرئيسي -->
+  <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col lg:flex-row gap-4 p-3 sm:p-5">
 
-    <!-- القائمة الجانبية للدروس (Sidebar) -->
-    <aside id="sidebar" class="w-72 sm:w-80 bg-[#FFFBEB] border-l border-amber-200 flex flex-col shrink-0 fixed md:static inset-y-0 right-0 z-30 transform translate-x-full md:translate-x-0 transition-transform duration-300 shadow-2xl md:shadow-none">
-      <div class="p-3 bg-gradient-to-l from-amber-100 to-emerald-50 border-b border-amber-200 flex items-center justify-between">
-        <div>
-          <h2 class="font-extrabold text-sm text-[#059669]">📚 منهج الدورة الشامل</h2>
-          <p id="progressText" class="text-[11px] text-slate-600 font-semibold">تم إكمال 0 من 8 دروس • النقاط: 0</p>
-        </div>
-        <button onclick="toggleSidebar()" class="md:hidden w-8 h-8 rounded-full bg-amber-200/70 text-slate-700 font-bold">✕</button>
+    <!-- القائمة الجانبية للدروس -->
+    <aside class="no-print w-full lg:w-80 shrink-0 bg-white/95 rounded-2xl shadow-md border border-emerald-200 p-4 flex flex-col gap-3 h-fit">
+      <div class="flex items-center justify-between">
+        <h2 class="font-extrabold text-emerald-900 text-base">📚 محاور الدورة (8 دروس)</h2>
+        <span id="progressText" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">0 / 8</span>
       </div>
-      <nav id="lessonList" class="flex-1 overflow-y-auto p-2.5 space-y-2"></nav>
-      <div class="p-2.5 border-t border-amber-200 bg-amber-50/70 text-center">
-        <p class="text-[11px] font-bold text-[#B45309]">إشراف: الأستاذ عمر حسان عبره</p>
-        <p class="text-[10px] text-slate-500">تكييف منزلي • مركزي • سيارات • ثلاجات</p>
+
+      <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-l from-emerald-500 to-amber-400 transition-all duration-300" style="width: 0%;"></div>
       </div>
+
+      <div id="lessonsList" class="space-y-2 max-h-[420px] overflow-y-auto pr-0.5"></div>
+
+      <div id="lockBanner" class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950 space-y-1">
+        <div class="font-extrabold">💡 نظام التقدم والتفعيل:</div>
+        <p>• اجتز اختبار كل درس لفتح الدرس التالي.</p>
+        <p>• النسخة المجانية تشمل <strong>3 دروس</strong>، وبعدها يلزم كود التفعيل (5,000 ريال).</p>
+      </div>
+
+      <button onclick="resetProgress()" type="button"
+        class="text-xs text-rose-700 hover:bg-rose-50 border border-rose-200 rounded-xl py-2 font-bold transition">
+        🔄 إعادة ضبط التقدم
+      </button>
     </aside>
 
-    <!-- خلفية مظللة للجوال عند فتح القائمة -->
-    <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-slate-900/40 z-20 md:hidden"></div>
+    <!-- منطقة المحادثة والدروس -->
+    <section class="flex-1 flex flex-col bg-white/95 rounded-2xl shadow-md border border-emerald-200 overflow-hidden min-h-[600px]">
+      <div id="chatContainer" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4"></div>
 
-    <!-- منطقة المحادثة -->
-    <main class="flex-1 flex flex-col min-w-0 chat-bg">
-      <!-- برواز المساعدة الافتراضية المتحركة -->
-      <div class="bg-gradient-to-l from-emerald-50 via-[#FFFBEB] to-sky-50 border-b border-amber-200 px-3 py-2 flex items-center gap-3 shrink-0 shadow-sm">
-        <div id="avatarFrame" class="w-24 h-20 sm:w-28 sm:h-24 rounded-2xl border-2 border-[#059669] bg-emerald-100 overflow-hidden shrink-0 assistant-sprite flex items-center justify-center relative shadow-sm">
-          <span id="avatarFallback" class="hidden text-2xl">👩‍🏫</span>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2">
-            <span class="font-extrabold text-xs sm:text-sm text-[#059669] truncate">المساعدة الافتراضية (المدربة التفاعلية)</span>
-            <span id="speakingBadge" class="hidden text-[10px] font-bold bg-emerald-100 text-[#059669] px-2 py-0.5 rounded-full animate-pulse">تتحدث الآن 🎙️</span>
-          </div>
-          <p id="avatarStatus" class="text-[11px] sm:text-xs text-slate-600 leading-snug">أهلاً بك! فعّل زر الصوت بالأعلى لأشرح لك الدروس بصوتي، ويجب اجتياز اختبار كل درس لفتح التالي.</p>
-        </div>
-      </div>
+      <div id="quickReplies" class="no-print px-3 sm:px-5 py-2.5 border-t border-amber-200 bg-amber-50/70 flex flex-wrap gap-2"></div>
 
-      <!-- الرسائل -->
-      <div id="chatMessages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3"></div>
-
-      <!-- مؤشر الكتابة -->
-      <div id="typingIndicator" class="hidden px-4 py-1.5">
-        <div class="inline-flex items-center gap-1.5 bg-white border border-emerald-200 rounded-2xl px-3 py-1.5 shadow-sm text-xs text-[#059669] font-bold">
-          <span>المساعد يكتب الآن</span>
-          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#10B981] animate-bounce"></span>
-          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#10B981] animate-bounce" style="animation-delay:0.15s"></span>
-          <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#10B981] animate-bounce" style="animation-delay:0.3s"></span>
-        </div>
-      </div>
-
-      <!-- أزرار الردود السريعة -->
-      <div id="quickReplies" class="px-3 py-2 flex flex-wrap gap-1.5 bg-[#FFFBEB]/90 border-t border-amber-200"></div>
-
-      <!-- شريط الإدخال -->
-      <form onsubmit="handleUserSubmit(event)" class="p-2.5 bg-white border-t border-amber-200 flex items-center gap-2 shrink-0">
-        <input id="userInput" type="text" placeholder="اكتب سؤالك هنا (مثلاً: مكيف شباك، تكييف سيارة، مركزي، ثلاجة، فريون)..."
-          class="flex-1 bg-[#F8FAFC] border-2 border-emerald-200 focus:border-[#059669] rounded-full px-4 py-2 text-sm outline-none transition" />
-        <button type="submit" class="bg-gradient-to-l from-[#059669] to-[#10B981] hover:opacity-95 text-white font-bold px-5 py-2 rounded-full text-sm shadow-sm transition shrink-0">
+      <form onsubmit="handleUserSubmit(event)" class="no-print p-3 sm:px-5 border-t border-emerald-200 bg-white flex items-center gap-2">
+        <input id="userInput" type="text" autocomplete="off"
+          placeholder="اسأل عن الفريون، الكباستور، الأعطال، أو اكتب: شرح الدرس..."
+          class="flex-1 bg-emerald-50/60 border-2 border-emerald-200 focus:border-emerald-600 rounded-xl px-3.5 py-2.5 text-sm outline-none transition" />
+        <button type="submit"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow transition shrink-0">
           إرسال
         </button>
       </form>
-    </main>
-  </div>
 
-  <!-- ===== نافذة الشهادة ===== -->
-  <div id="certModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div id="certModalContent" class="bg-[#FFFBEB] border-4 border-[#059669] rounded-2xl max-w-lg w-full p-6 shadow-2xl text-center relative">
-      <button onclick="closeCertificateModal()" class="no-print absolute top-3 left-3 w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 font-bold text-slate-700">✕</button>
-      <div class="text-4xl mb-2">🎓</div>
-      <div class="text-xs font-extrabold text-[#D97706] tracking-wide mb-1">شهادة إتمام دورة تدريبية</div>
-      <h2 class="text-xl sm:text-2xl font-extrabold text-[#059669] mb-2">أساسيات واحتراف التكييف والتبريد</h2>
-      <p class="text-sm text-slate-600 mb-3">تشهد منصة التدريب التفاعلي بأن المتدرب:</p>
-      <input id="studentNameInput" type="text" placeholder="اكتب اسمك الكامل هنا"
-        class="w-full max-w-xs mx-auto mb-3 block text-center font-extrabold text-base sm:text-lg text-[#059669] bg-white border-2 border-dashed border-[#059669] rounded-xl px-3 py-2 outline-none" />
-      <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3">
-        قد أتم بنجاح محاور الدورة الشاملة في: <strong>مكيفات الشباك والسبليت، التكييف المركزي لعدة غرف، تكييف السيارات، وتبريد الثلاجات المنزلية</strong>، مع اجتياز جميع اختبارات الدروس والاختبار النهائي بنسبة:
-        <strong id="certScoreBadge" class="text-[#059669]">100%</strong>.
-      </p>
-      <div class="border-t border-amber-300 pt-3 flex items-center justify-between text-xs font-bold text-slate-700">
-        <div>التاريخ: <span id="certDate"></span></div>
-        <div class="text-[#059669]">مع تحيات الأستاذ عمر حسان عبره</div>
-      </div>
-      <div class="no-print mt-4 flex justify-center gap-2">
-        <button onclick="window.print()" class="bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm px-5 py-2 rounded-xl shadow">🖨️ طباعة / حفظ PDF</button>
-        <button onclick="closeCertificateModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm px-4 py-2 rounded-xl">إغلاق</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== نافذة إعادة البدء ===== -->
-  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-    <div class="bg-[#FFFBEB] border-2 border-amber-300 rounded-2xl max-w-sm w-full p-5 shadow-2xl text-center">
-      <div class="text-3xl mb-2">↺</div>
-      <h3 class="font-bold text-base text-slate-800 mb-2">بدء الدورة من جديد؟</h3>
-      <p class="text-sm text-slate-600 mb-4">سيتم مسح التقدم المحفوظ والبدء من الدرس الأول. هل أنت متأكد؟</p>
-      <div class="flex gap-2 justify-center">
-        <button onclick="confirmResetProgress()" class="bg-[#D97706] text-white font-bold text-sm px-4 py-2 rounded-xl hover:opacity-95">نعم، ابدأ من جديد</button>
-        <button onclick="closeResetModal()" class="bg-slate-200 text-slate-700 font-bold text-sm px-4 py-2 rounded-xl hover:bg-slate-300">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== نافذة تكبير الصور الحقيقية (Lightbox Modal) ===== -->
-  <div id="imageLightbox" onclick="closeImageLightbox()" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-[#FFFBEB] rounded-2xl border-2 border-emerald-400 shadow-2xl max-w-lg w-full overflow-hidden">
-      <div class="bg-gradient-to-l from-[#059669] to-[#10B981] text-white px-4 py-2.5 flex items-center justify-between">
-        <h3 id="lightboxTitle" class="font-bold text-sm sm:text-base truncate">معاينة الصورة</h3>
-        <button onclick="closeImageLightbox()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-bold text-sm">✕</button>
-      </div>
-      <div class="p-3 bg-white flex items-center justify-center">
-        <img id="lightboxImg" src="" alt="" class="w-full max-h-[65vh] object-contain rounded-xl border border-slate-200" />
-      </div>
-      <p id="lightboxDesc" class="px-4 py-2.5 text-xs sm:text-sm text-slate-700 font-medium text-center bg-[#FFFBEB] border-t border-amber-200"></p>
-    </div>
-  </div>
-
-  <!-- ===== نافذة الاختبار النهائي الشامل (مطلوب قبل الشهادة) ===== -->
-  <div id="finalExamModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-[#FFFBEB] border-4 border-[#059669] rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="bg-gradient-to-l from-[#059669] to-[#0284C7] text-white px-4 py-3 flex items-center justify-between shrink-0">
+      <!-- فوتر المطور -->
+      <footer class="px-3 sm:px-5 py-3 bg-emerald-950 text-emerald-50 border-t border-emerald-800 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div>
-          <h3 class="font-extrabold text-sm sm:text-base">🎓 الاختبار النهائي لدورة التكييف والتبريد</h3>
-          <p class="text-[11px] text-emerald-50">درجة النجاح المطلوبة لإصدار الشهادة: 70% فأعلى</p>
+          تطوير وإشراف: <strong class="text-amber-300">الأستاذ عمر حسان عبره</strong> — لطلب التطبيق أو أي تصميم تواصل واتساب:
+          <span dir="ltr" class="font-bold text-white">967737219181</span>
         </div>
-        <button onclick="closeFinalExamModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-bold">✕</button>
+        <div class="flex items-center gap-2">
+          <a href="https://wa.me/967737219181?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0%20%D8%B9%D9%85%D8%B1%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A3%D9%88%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85."
+            target="_blank" rel="noopener"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg transition">
+            💬 واتساب
+          </a>
+          <a href="tel:967737219181"
+            class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition">
+            📞 اتصال
+          </a>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- نافذة تكبير الصور -->
+  <div id="lightboxModal" onclick="closeLightbox()" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 bg-emerald-900 text-white">
+        <span id="lightboxTitle" class="font-bold text-sm"></span>
+        <button onclick="closeLightbox()" class="text-amber-300 font-extrabold text-lg">✕</button>
       </div>
-      <div id="finalExamBody" class="p-4 overflow-y-auto space-y-4 flex-1 text-sm"></div>
-      <div class="p-3 bg-white border-t border-amber-200 flex items-center justify-between gap-2 shrink-0">
-        <span id="finalExamResultText" class="text-xs font-extrabold text-slate-700">أجب على جميع الأسئلة ثم اضغط تسليم.</span>
-        <button onclick="submitFinalExam()" class="bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm px-5 py-2 rounded-xl shadow">تصحيح وتسليم الاختبار</button>
+      <img id="lightboxImg" src="" alt="" class="w-full max-h-[70vh] object-contain bg-slate-100" />
+      <p id="lightboxCaption" class="p-4 text-sm text-slate-700"></p>
+    </div>
+  </div>
+
+  <!-- نافذة التفعيل بعد الدرس الثالث -->
+  <div id="unlockModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 border-2 border-amber-400">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-emerald-900">🔑 تفعيل النسخة الكاملة</h3>
+        <button onclick="closeUnlockModal()" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
+      </div>
+      <p class="text-sm text-slate-700 leading-relaxed">
+        لا يمكنك إكمال ما بعد <strong>الدرس الثالث</strong> أو الحصول على <strong>الشهادة</strong> إلا بعد دفع قيمة التطبيق (<strong>5,000 ريال</strong>) وإدخال كود التفعيل.
+      </p>
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950 space-y-1">
+        <div>المطور: <strong>الأستاذ عمر حسان عبره</strong></div>
+        <div>واتساب / اتصال: <strong dir="ltr">967737219181</strong></div>
+      </div>
+      <div class="flex gap-2">
+        <a href="https://wa.me/967737219181?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0%20%D8%B9%D9%85%D8%B1%D8%8C%20%D8%AF%D9%81%D8%B9%D8%AA%20%D9%82%D9%8A%D9%85%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20(5000%20%D8%B1%D9%8A%D8%A7%D9%84)%20%D9%88%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%83%D9%88%D8%AF%20%D8%A7%D9%84%D8%AA%D9%81%D8%B9%D9%8A%D9%84."
+          target="_blank" rel="noopener"
+          class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">
+          💬 تواصل واتساب
+        </a>
+        <a href="tel:967737219181"
+          class="flex-1 text-center bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm">
+          📞 اتصال مباشر
+        </a>
+      </div>
+      <div class="space-y-2">
+        <input id="activationInput" type="text" placeholder="أدخل كود التفعيل هنا..."
+          class="w-full border-2 border-emerald-200 focus:border-emerald-600 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        <p id="activationMsg" class="text-xs font-bold"></p>
+        <button onclick="verifyActivationCode()" type="button"
+          class="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-extrabold py-2.5 rounded-xl text-sm transition">
+          تفعيل الآن
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- ===== المحرك البرمجي الكامل ===== -->
+  <!-- نافذة الاختبار النهائي والشهادة -->
+  <div id="examModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-lg font-extrabold text-emerald-900">🏆 الاختبار النهائي والشهادة</h3>
+        <button onclick="closeExamModal()" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
+      </div>
+
+      <div id="examLockedNotice" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-800 space-y-2">
+        <p class="font-bold">🔒 الشهادة والاختبار النهائي مقفلان حالياً</p>
+        <p>يجب إكمال الدروس الثمانية وتفعيل النسخة الكاملة أولاً.</p>
+      </div>
+
+      <div id="examQuestionsContainer" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1"></div>
+
+      <div id="certificateBox" class="hidden border-4 border-double border-amber-500 bg-amber-50/70 rounded-2xl p-5 text-center space-y-3">
+        <div class="text-xs font-bold text-emerald-800">شهادة إتمام دورة تدريبية</div>
+        <h4 class="text-xl font-extrabold text-emerald-950">أساسيات واحتراف التكييف والتبريد</h4>
+        <input id="studentNameInput" type="text" placeholder="اكتب اسمك الكامل هنا"
+          class="w-full max-w-sm mx-auto block text-center border-2 border-dashed border-emerald-600 bg-white rounded-xl px-3 py-2 font-bold text-emerald-950" />
+        <p id="examScoreText" class="text-sm font-bold text-slate-700"></p>
+        <p class="text-xs text-emerald-800 font-bold">مع تحيات الأستاذ عمر حسان عبره — واتساب: 967737219181</p>
+        <button onclick="window.print()" type="button"
+          class="no-print bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-2 rounded-xl text-sm">
+          🖨️ طباعة / حفظ PDF
+        </button>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button id="submitExamBtn" onclick="submitFinalExam()" type="button"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
+          اعتماد النتيجة وإصدار الشهادة
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // ===== حالة التطبيق والحفظ التلقائي =====
-    let state = {
-      currentLesson: 1,
-      completed: [],
-      score: 0,
-      voiceEnabled: true,
-      finalExamPassed: false,
-      finalExamScore: 0
-    };
+    const FREE_LESSONS_LIMIT = 3;
+    const VALID_CODES = ['OMAR-5000', 'OMAR2026', 'TAKIEF-VIP'];
+    const STORAGE_KEY = 'omar_ac_course_v1';
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem('omar_hvac_state_v2');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
-        }
-      } catch (e) {}
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem('omar_hvac_state_v2', JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    // ===== منهج الدورة الشامل (8 دروس) =====
     const LESSONS = [
       {
         id: 1,
-        icon: '❄️',
         title: 'أساسيات دورة التبريد',
-        subtitle: 'كيف يبرد المكيف والثلاجة؟',
-        chunks: [
-          'أهلاً بك في <strong>الدرس الأول: أساسيات دورة التبريد</strong> ❄️<br>الفكرة الذهبية في أي مكيف أو ثلاجة هي: <strong>نحن لا نصنع البرودة، بل نسحب الحرارة من الداخل ونطردها للخارج!</strong>',
-          'تتكون أي دورة تبريد مغلقة من 4 مكونات رئيسية:<br>1️⃣ <strong>الضاغط (الكمبروسر):</strong> يضغط غاز الفريون ويدوره.<br>2️⃣ <strong>المكثف:</strong> يطرد الحرارة للخارج فيتحول الغاز لسائل.<br>3️⃣ <strong>صمام التمدد / الكابلري:</strong> يخفض الضغط فجأة فيبرد الفريون.<br>4️⃣ <strong>المبخر:</strong> يمتص الحرارة من الغرفة أو الثلاجة.'
+        summary: 'التبريد هو نقل الحرارة من مكان بارد إلى مكان آخر عبر 4 مكونات رئيسية: الضاغط، المكثف، صمام التمدد، والمبخر.',
+        details: [
+          'الضاغط (Compressor): يضغط غاز التبريد ويرفع حرارته وضغطه.',
+          'المكثف (Condenser): يطرد الحرارة للخارج فيتحول الغاز إلى سائل.',
+          'صمام التمدد (Expansion): يخفض الضغط فجأة فتبرد المادة.',
+          'المبخر (Evaporator): يمتص الحرارة من الغرفة أو الثلاجة.'
         ],
+        photos: [
+          { file: 'split_indoor.jpg', label: 'مكيف سبليت (الوحدة الداخلية)', note: 'يمتص الحرارة من داخل الغرفة.' },
+          { file: 'compressor.jpg', label: 'الضاغط (Compressor)', note: 'قلب دورة التبريد وضخ الغاز.' }
+        ],
+        youtubeQuery: 'دورة التبريد الميكانيكية شرح عملي',
+        phetUrl: 'https://phet.colorado.edu/sims/html/states-of-matter-basics/latest/states-of-matter-basics_ar.html',
         quiz: {
-          question: 'ما هو الجزء المسؤول عن ضغط غاز الفريون وتحريكه داخل الدورة؟',
-          options: ['الضاغط (الكمبروسر)', 'فلتر الهواء', 'الريشة البلاستيكية'],
-          correct: 0,
-          explain: 'أحسنت! الضاغط (الكمبروسر) هو قلب دورة التبريد وهو الذي يدفع الفريون في جميع المواسير.'
+          q: 'أي جزء يضغط غاز التبريد ويرفع ضغطه في الدورة؟',
+          options: ['المبخر', 'الضاغط (الكمبروسر)', 'فلتر الهواء'],
+          answer: 1
         }
       },
       {
         id: 2,
-        icon: '🪟',
         title: 'مكيفات الشباك والسبليت',
-        subtitle: 'التكييف المنزلي (النوعان الشائعان)',
-        chunks: [
-          'في <strong>الدرس الثاني: التكييف المنزلي (الشباك والسبليت)</strong> 🏠<br>في المنازل لدينا نوعان أساسيان من المكيفات الفردية:<br>• <strong>مكيف الشباك (Window AC):</strong> جميع مكوناته (الضاغط، المكثف، المبخر، المروحة) داخل صندوق واحد يُركب في فتحة الجدار.<br>• <strong>مكيف السبليت (Split AC):</strong> ينقسم إلى وحدتين (داخلية هادئة داخل الغرفة + خارجية فيها الضاغط والمكثف خارج المنزل).',
-          '<strong>مقارنة سريعة للمبتدئ:</strong><br>✅ <strong>مكيف الشباك:</strong> سعره أقل وتركيبه أسهل، لكنه أعلى صوتاً.<br>✅ <strong>مكيف السبليت:</strong> هادئ جداً وموفر للطاقة وأجمل شكلاً، ويربط بين الوحدتين بمواسير نحاس وكابل كهرباء.'
+        summary: 'مكيف الشباك وحدة واحدة مدمجة، بينما السبليت ينقسم إلى وحدة داخلية هادئة ووحدة خارجية.',
+        details: [
+          'السبليت أقل ضوضاء داخل الغرفة وأجمل مظهراً.',
+          'يربط بين وحدتي السبليت مواسير نحاس معزولة وكابل تحكم.',
+          'تنظيف الفلاتر كل أسبوعين يحافظ على كفاءة التبريد.'
         ],
+        photos: [
+          { file: 'window_ac.jpg', label: 'مكيف شباك', note: 'وحدة مدمجة تركب في الجدار أو النافذة.' },
+          { file: 'split_indoor (1).jpg', label: 'مكيف سبليت', note: 'فصل الضجيج إلى الخارج.' }
+        ],
+        youtubeQuery: 'الفرق بين مكيف الشباك والسبليت',
+        phetUrl: 'https://phet.colorado.edu/sims/html/energy-forms-and-changes/latest/energy-forms-and-changes_ar.html',
         quiz: {
-          question: 'أي نوع من المكيفات المنزلية يضع جميع أجزائه داخل صندوق واحد في الجدار؟',
-          options: ['مكيف الشباك', 'مكيف السبليت', 'التكييف المركزي'],
-          correct: 0,
-          explain: 'ممتاز! مكيف الشباك يجمع الوحدة الداخلية والخارجية في هيكل واحد.'
+          q: 'ما الميزة الأبرز لمكيف السبليت مقارنة بالشباك؟',
+          options: ['هدوء أكبر داخل الغرفة', 'لا يحتاج كهرباء', 'لا يحتوي على غاز'],
+          answer: 0
         }
       },
       {
         id: 3,
-        icon: '🏢',
-        title: 'التكييف المركزي (لعدة غرف)',
-        subtitle: 'الفلل، المكاتب، والعمارات',
-        chunks: [
-          'أهلاً بك في <strong>الدرس الثالث: التكييف المركزي لعدة غرف</strong> 🏢<br>عندما نريد تبريد <strong>عدة غرف أو صالة كبيرة أو مبنى كامل</strong> نستخدم التكييف المركزي:<br>• <strong>النظام المخفي (Ducted Split):</strong> وحدة داخلية مخفية في السقف المستعار توزع الهواء البارد عبر مجاري هواء (دكت) إلى الغرف.<br>• <strong>أنظمة VRF / Chiller:</strong> وحدة خارجية ضخمة تغذي عشرات الوحدات الداخلية مع تحكم مستقل لكل غرفة.',
-          '<strong>فائدة التكييف المركزي:</strong> توزيع متوازن للهواء، هدوء تام داخل الغرف، وشكل ديكوري أنيق (تظهر فقط فتحات الجريلات/الدفيوزر).'
+        title: 'التكييف المركزي (VRF / Duct)',
+        summary: 'يُستخدم للمباني الكبيرة والفلل عبر مجاري هواء (دكت) أو أنظمة VRF متعددة الوحدات.',
+        details: [
+          'توزيع متوازن للهواء في عدة غرف.',
+          'موازنة تدفق الهواء تمنع تفاوت الحرارة.'
         ],
+        photos: [
+          { file: 'central_ducts.jpg', label: 'مجاري الهواء (الدكت)', note: 'تنقل الهواء المبرد للغرف.' },
+          { file: 'central_vrf.jpg', label: 'وحدات VRF مركزية', note: 'تحكم ذكي لعدة مناطق.' }
+        ],
+        youtubeQuery: 'شرح التكييف المركزي VRF والدكت',
+        phetUrl: 'https://phet.colorado.edu/sims/html/heat-transfer/latest/heat-transfer_en.html',
         quiz: {
-          question: 'ما الذي ينقل الهواء البارد من الوحدة المركزية إلى عدة غرف؟',
-          options: ['مجاري الهواء (الدكت)', 'أسلاك الإنترنت', 'خزان المياه'],
-          correct: 0,
-          explain: 'صحيح! مجاري الهواء (Ducts) هي القنوات المعزولة التي توزع الهواء البارد للغرف.'
+          q: 'أين يُفضل استخدام أنظمة التكييف المركزي VRF؟',
+          options: ['المباني الكبيرة والمنشآت', 'حقيبة اليد', 'مصابيح الإنارة'],
+          answer: 0
         }
       },
       {
         id: 4,
-        icon: '🚗',
         title: 'تكييف السيارات',
-        subtitle: 'الكمبروسر، المكثف، وفريون السيارة',
-        chunks: [
-          'نصل الآن إلى <strong>الدرس الرابع: تكييف السيارات</strong> 🚗<br>يعمل مكيف السيارة بنفس دورة التبريد، لكن <strong>الضاغط (الكمبروسر)</strong> يستمد حركته غالباً من <strong>سير محرك السيارة</strong> عبر كلتش كهربائي (أو كهربائياً في السيارات الهجينة/الحديثة).',
-          '<strong>أهم قطع غيار مكيف السيارة:</strong><br>• <strong>الكمبروسر (Compressor):</strong> يضغط غاز <strong>R134a</strong> أو <strong>R1234yf</strong>.<br>• <strong>الرديتر/المكثف (Condenser):</strong> يقع أمام رديتر المحرك لتبريد الغاز.<br>• <strong>المبخر (ثلاجة المكيف):</strong> داخل الطبلون لتبريد هواء المقصورة.<br>• <strong>فلتر الهواء (فلتر المكيف):</strong> خلف الدرج ويجب تغييره دورياً.'
+        summary: 'يعتمد على حركة المحرك لتشغيل الضاغط وتبريد المقصورة عبر المكثف والمبخر.',
+        details: [
+          'فحص تسريب الليات والربلات مهم جداً.',
+          'تنظيف مقدمة الرديتر يحسن طرد الحرارة في الصيف.'
         ],
+        photos: [
+          { file: 'car_compressor.jpg', label: 'كمبروسر السيارة', note: 'يعمل عبر سير المحرك.' },
+          { file: 'car_condenser.jpg', label: 'مكثف مكيف السيارة', note: 'يقع أمام رديتر المحرك.' }
+        ],
+        youtubeQuery: 'شرح دورة تكييف السيارة عملي',
+        phetUrl: 'https://phet.colorado.edu/sims/html/gas-properties/latest/gas-properties_ar.html',
         quiz: {
-          question: 'ما هو نوع الفريون الأشهر المستخدم في معظم السيارات التقليدية؟',
-          options: ['R134a', 'R22', 'الأكسجين'],
-          correct: 0,
-          explain: 'أحسنت! غاز R134a هو الأشهر في مكيفات السيارات (والحديثة تستخدم R1234yf).'
+          q: 'أين يقع مكثف مكيف السيارة غالباً؟',
+          options: ['أمام رديتر المحرك', 'داخل صندوق الأمتعة', 'تحت مقعد السائق'],
+          answer: 0
         }
       },
       {
         id: 5,
-        icon: '🧊',
         title: 'تبريد الثلاجات المنزلية',
-        subtitle: 'الثلاجة والفريزر وقطع غيارها',
-        chunks: [
-          'في <strong>الدرس الخامس: تبريد الثلاجات المنزلية</strong> 🧊<br>تعمل الثلاجة بدائرة مغلقة تماماً مثل المكيف، وتستخدم غاز <strong>R134a</strong> أو <strong>R600a</strong>.<br>يقع <strong>الضاغط (الموتور)</strong> في الأسفل من الخلف، و<strong>المكثف</strong> هو الشبكة السوداء الخلفية (أو داخل الجوانب).',
-          '<strong>أهم قطع غيار الثلاجة:</strong><br>• <strong>الضاغط (الموتور) + الريليه والأوفرلود</strong> لتشغيله وحمايته.<br>• <strong>الثرموستات / الحساس:</strong> يفصل الموتور عند وصول البرودة المطلوبة.<br>• <strong>مؤقت وسخان إذابة الثلج (No-Frost):</strong> يمنع تراكم الثلج في الفريزر.'
+        summary: 'دورة تبريد مغلقة تحافظ على الأغذية مع ثرموستات ونظام إذابة الثلج.',
+        details: [
+          'تراكم الغبار على الشبكة الخلفية يرفع استهلاك الكهرباء.',
+          'سلامة جلدة الباب تمنع دخول الرطوبة.'
         ],
+        photos: [
+          { file: 'refrigerator.jpg', label: 'ثلاجة منزلية', note: 'تحفظ الطعام بدرجة حرارة آمنة.' },
+          { file: 'fridge_coils.jpg', label: 'الشبكة الخلفية', note: 'تطرد الحرارة إلى المطبخ.' }
+        ],
+        youtubeQuery: 'أعطال الثلاجات المنزلية وإصلاحها',
+        phetUrl: 'https://phet.colorado.edu/sims/html/reversible-reactions/latest/reversible-reactions_en.html',
         quiz: {
-          question: 'ما هي القطعة التي تفصل موتور الثلاجة عند وصول درجة البرودة المطلوبة؟',
-          options: ['الثرموستات', 'الفلتر', 'الغطاء البلاستيكي'],
-          correct: 0,
-          explain: 'رائع! الثرموستات أو حساس الحرارة يتحكم في تشغيل وفصل الضاغط للحفاظ على البرودة.'
+          q: 'ماذا يسبب تراكم الغبار على الشبكة الخلفية للثلاجة؟',
+          options: ['ضعف طرد الحرارة وزيادة الكهرباء', 'تجميد الماء فوراً', 'إلغاء الحاجة للضاغط'],
+          answer: 0
         }
       },
       {
         id: 6,
-        icon: '🧪',
-        title: 'الفريون وساعة القياس (المانيفولد)',
-        subtitle: 'كيف نفحص ونشحن الغاز بأمان؟',
-        chunks: [
-          'أهلاً بك في <strong>الدرس السادس: الفريون وساعة القياس (المانيفولد)</strong> 🧪<br>أشهر أنواع الفريون:<br>• <strong>R22:</strong> مكيفات قديمة (يتم استبداله بيئياً).<br>• <strong>R410A / R32:</strong> مكيفات السبليت والمركزي الحديثة.<br>• <strong>R134a / R600a:</strong> السيارات والثلاجات.',
-          '<strong>ساعة المانيفولد (Manifold Gauge):</strong><br>• <strong>العداد الأزرق (الضغط المنخفض):</strong> يوصل على خط السحب للشحن والقياس.<br>• <strong>العداد الأحمر (الضغط العالي):</strong> لقياس ضغط الطرد.<br>⚠️ <strong>قاعدة ذهبية:</strong> لا تشحن فريون أبداً قبل التأكد من عدم وجود تسريب وعمل <strong>تفريغ (Vacuum)</strong>!'
+        title: 'الفريون وساعة القياس',
+        summary: 'قياس الضغوط بالمانيفولد والتفريغ (Vacuum) قبل شحن الفريون شرط أساسي.',
+        details: [
+          'العداد الأزرق للضغط المنخفض والأحمر للضغط العالي.',
+          'عدم عمل تفريغ يترك رطوبة وهواء داخل الدائرة.'
         ],
+        photos: [
+          { file: 'manifold_gauge.jpg', label: 'ساعة المانيفولد', note: 'لقياس ضغط السحب والطرد.' },
+          { file: 'freon_cylinder.jpg', label: 'أسطوانة غاز التبريد', note: 'تُشحن حسب المواصفات.' }
+        ],
+        youtubeQuery: 'طريقة شحن فريون المكيف بالمانيفولد',
+        phetUrl: 'https://phet.colorado.edu/sims/html/states-of-matter/latest/states-of-matter_ar.html',
         quiz: {
-          question: 'أي لون في ساعة المانيفولد مخصص لقياس الضغط المنخفض (خط السحب)؟',
-          options: ['الأزرق', 'الأحمر', 'الأخضر'],
-          correct: 0,
-          explain: 'ممتاز! العداد والخرطوم الأزرق دائماً للضغط المنخفض وخط السحب.'
+          q: 'ما الخطوة الذهبية قبل شحن غاز التبريد؟',
+          options: ['فحص التسريب وعمل تفريغ Vacuum', 'فتح الصمام بالكامل فوراً', 'إزالة الفلاتر نهائياً'],
+          answer: 0
         }
       },
       {
         id: 7,
-        icon: '⚡',
         title: 'الكهرباء والكباستور وقطع الغيار',
-        subtitle: 'أهم أجزاء التحكم والتشغيل',
-        chunks: [
-          'في <strong>الدرس السابع: الدائرة الكهربائية والكباستور</strong> ⚡<br>أكثر قطعة تتعطل في المكيفات المنزلية هي <strong>الكباستور (Capacitor)</strong> — وهو الذي يعطي دفعة البداية للضاغط والمروحة. إذا ضعف أو انتفخ، تسمع صوت "زنّة" ولا يدور الكمبروسر.',
-          '<strong>قطع كهربائية مهمة أخرى:</strong><br>• <strong>الكونتاكتور (Contactor):</strong> مفتاح كهربائي قوي يشغل الوحدات الكبيرة والمركزية.<br>• <strong>الكارت الإلكتروني (PCB):</strong> عقل المكيف الحديث.<br>• <strong>الحساسات (Sensors):</strong> تراقب حرارة الغرفة والمواسير.'
+        summary: 'الكباستور، الكونتاكتور، الحساسات، والثرموستات هي عناصر التحكم والإقلاع.',
+        details: [
+          'انتفاخ الكباستور أو ضعفه يسبب طنيناً دون إقلاع الضاغط.',
+          'تفريغ شحنة الكباستور بأمان قبل لمسه.'
         ],
+        photos: [
+          { file: 'capacitor.jpg', label: 'الكباستور الكهربائي', note: 'يساعد في إقلاع وتشغيل المحرك.' },
+          { file: 'thermostat.jpg', label: 'الثرموستات', note: 'يضبط درجة الحرارة المطلوبة.' }
+        ],
+        youtubeQuery: 'فحص كباستور المكيف بالملتيميتر',
+        phetUrl: 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_ar.html',
         quiz: {
-          question: 'إذا كان الضاغط يصدر صوت "زنة" ولا يشتغل، فأول قطعة كهربائية نفحصها غالباً هي؟',
-          options: ['الكباستور (Capacitor)', 'فلتر الهواء', 'الريموت كنترول'],
-          correct: 0,
-          explain: 'أحسنت! ضعف الكباستور هو أشهر سبب لعدم إقلاع الضاغط أو المروحة.'
+          q: 'ما عرض شائع لتلف كباستور التشغيل؟',
+          options: ['طنين دون دوران أو انتفاخ', 'تغير لون الطلاء الخارجي', 'زيادة حجم المواسير'],
+          answer: 0
         }
       },
       {
         id: 8,
-        icon: '🛠️',
         title: 'الأعطال الشائعة والسلامة المهنية',
-        subtitle: 'كيف تشخص العطل مثل المحترفين؟',
-        chunks: [
-          'وصلنا إلى <strong>الدرس الثامن: الأعطال الشائعة والسلامة المهنية</strong> 🛠️<br><strong>أشهر 3 أعطال وحلولها:</strong><br>1️⃣ <strong>ضعف التبريد:</strong> نظف الفلاتر والمكثف أولاً، ثم افحص الفريون.<br>2️⃣ <strong>تكوّن ثلج على المواسير:</strong> غالباً انسداد فلتر الهواء أو نقص فريون.<br>3️⃣ <strong>تنقيط ماء داخل الغرفة:</strong> انسداد خرطوم تصريف الماء (الدرين).',
-          '<strong>قواعد السلامة:</strong><br>⚠️ افصل القاطع الكهربائي قبل فتح أي غطاء.<br>⚠️ ارتدِ قفازات ونظارة واقية عند التعامل مع الفريون.<br>⚠️ استخدم جهاز <strong>الكلامب ميتر (Clamp Meter)</strong> لقياس الأمبير بأمان.'
+        summary: 'فصل الكهرباء، لبس معدات الوقاية، واستخدام الكلامب ميتر لقياس الأمبير بأمان.',
+        details: [
+          'تنقيط الماء للداخل غالباً سببه انسداد خرطوم التصريف.',
+          'مقارنة الأمبير الفعلي مع لوحة البيانات تحمي الضاغط.'
         ],
+        photos: [
+          { file: 'clamp_meter.jpg', label: 'جهاز الكلامب ميتر', note: 'لقياس التيار الكهربائي بأمان.' },
+          { file: 'air_filter.jpg', label: 'فلتر الهواء', note: 'تنظيفه يمنع تجمد المبخر.' }
+        ],
+        youtubeQuery: 'استخدام جهاز الكلامب ميتر لفحص المكيف',
+        phetUrl: 'https://phet.colorado.edu/sims/html/ohms-law/latest/ohms-law_ar.html',
         quiz: {
-          question: 'ما هو أول إجراء سلامة يجب فعله قبل فحص أي جزء كهربائي في المكيف؟',
-          options: ['فصل القاطع الكهربائي تماماً', 'زيادة درجة الحرارة', 'رش الماء على الوحدة'],
-          correct: 0,
-          explain: 'ممتاز! السلامة أولاً: افصل الكهرباء من القاطع الرئيسي قبل أي فحص أو صيانة.'
+          q: 'بماذا يُقاس التيار الكهربائي (الأمبير) بأمان للفني؟',
+          options: ['جهاز الكلامب ميتر Clamp Meter', 'مقياس الحرارة فقط', 'مفك عادي'],
+          answer: 0
         }
       }
     ];
 
-    // ===== أسئلة الاختبار النهائي =====
-    const FINAL_EXAM_QUESTIONS = [
-      { q: 'ما هو المكون المسؤول عن ضغط غاز الفريون في دورة التبريد؟', opts: ['الضاغط (الكمبروسر)', 'فلتر الهواء', 'المبخر'], a: 0 },
-      { q: 'أي نوع من المكيفات المنزلية يحتوي على جميع أجزائه في صندوق واحد؟', opts: ['مكيف الشباك', 'مكيف السبليت', 'التكييف المركزي'], a: 0 },
-      { q: 'في التكييف المركزي، ما الذي يوزع الهواء البارد لعدة غرف؟', opts: ['مجاري الهواء (الدكت)', 'الكباستور', 'أسلاك الكهرباء'], a: 0 },
-      { q: 'ما هو الفريون الأشهر في معظم مكيفات السيارات التقليدية؟', opts: ['R134a', 'R22', 'الأكسجين'], a: 0 },
-      { q: 'ما القطعة التي تفصل موتور الثلاجة عند الوصول للبرودة المطلوبة؟', opts: ['الثرموستات', 'الريليه', 'الكابلري'], a: 0 },
-      { q: 'أي لون في ساعة المانيفولد يمثل الضغط المنخفض (خط السحب)؟', opts: ['الأزرق', 'الأحمر', 'الأصفر'], a: 0 },
-      { q: 'ما أول قطعة كهربائية نفحصها إذا أصدر الضاغط صوت "زنة" ولم يدر؟', opts: ['الكباستور', 'الريموت', 'فلتر الهواء'], a: 0 },
-      { q: 'ما أول إجراء سلامة قبل فتح أي جزء كهربائي في المكيف؟', opts: ['فصل القاطع الكهربائي', 'زيادة سرعة المروحة', 'شحن الفريون'], a: 0 }
+    const FINAL_EXAM = [
+      { q: '1. ما وظيفة المكثف في دورة التبريد؟', opts: ['طرد الحرارة للخارج وتحويل الغاز لسائل', 'تبريد الغرفة مباشرة', 'قياس الأمبير'], ans: 0 },
+      { q: '2. ما السبب الشائع لتنقيط الماء من الوحدة الداخلية؟', opts: ['انسداد خرطوم التصريف', 'زيادة الإضاءة', 'قوة المروحة'], ans: 0 },
+      { q: '3. لماذا نُجري عملية التفريغ (Vacuum) قبل الشحن؟', opts: ['لإخراج الهواء والرطوبة', 'لتلوين الغاز', 'لتقليل طول الكابل'], ans: 0 },
+      { q: '4. أي جهاز يقيس الأمبير دون فصل الأسلاك؟', opts: ['الكلامب ميتر', 'ميزان الماء', 'المانومتر اليدوي'], ans: 0 },
+      { q: '5. ما تأثير اتساخ الفلاتر على التبريد؟', opts: ['ضعف تدفق الهواء واحتمال التجمد', 'زيادة كفاءة التبريد', 'توفير الغاز'], ans: 0 }
     ];
 
-    // ===== صور حقيقية مأخوذة مباشرة من مستودع GitHub الخاص بك (Omar200600/takyefwtabryed) =====
-    const REAL_PHOTOS_BY_LESSON = {
-      1: [
-        {
-          title: 'مكيف سبليت منزلي (الوحدة الداخلية)',
-          desc: 'الوحدة الداخلية المسؤولة عن امتصاص حرارة الغرفة وتبريد الهواء.',
-          url: './split_indoor.jpg',
-          fallback: 'https://placehold.co/480x300/E0F2FE/0369A1?text=Split+AC+Indoor'
-        },
-        {
-          title: 'الضاغط (Compressor) قلب الدورة',
-          desc: 'يضغط غاز الفريون في المكيفات والثلاجات.',
-          url: './compressor.jpg',
-          fallback: 'https://placehold.co/480x300/FEF3C7/B45309?text=AC+Compressor'
-        }
-      ],
-      2: [
-        {
-          title: 'مكيف شباك (Window AC)',
-          desc: 'مكيف منزلي يجمع كل المكونات في صندوق واحد داخل الجدار.',
-          url: './window_ac.jpg',
-          fallback: 'https://placehold.co/480x300/FEF3C7/92400E?text=Window+AC'
-        },
-        {
-          title: 'الوحدة الداخلية لمكيف السبليت',
-          desc: 'وحدة هادئة وأنيقة تركب داخل الغرفة وتوصل بالوحدة الخارجية.',
-          url: './split_indoor (1).jpg',
-          fallback: 'https://placehold.co/480x300/E0F2FE/0369A1?text=Split+AC+Unit'
-        }
-      ],
-      3: [
-        {
-          title: 'مجاري الهواء (الدكت) للتكييف المركزي',
-          desc: 'توزع الهواء البارد من الوحدة المركزية إلى عدة غرف.',
-          url: './central_ducts.jpg',
-          fallback: 'https://placehold.co/480x300/E0F2FE/0369A1?text=Central+AC+Ducts'
-        },
-        {
-          title: 'وحدات تكييف مركزي خارجية (VRF/Chiller)',
-          desc: 'وحدات ضخمة لتبريد المباني والفلل متعددة الغرف.',
-          url: './central_vrf.jpg',
-          fallback: 'https://placehold.co/480x300/ECFDF5/059669?text=Central+AC+VRF'
-        }
-      ],
-      4: [
-        {
-          title: 'كمبروسر تكييف السيارة (Car AC Compressor)',
-          desc: 'يعمل عبر سير المحرك لضغط غاز الفريون داخل السيارة.',
-          url: './car_compressor.jpg',
-          fallback: 'https://placehold.co/480x300/FEF3C7/B45309?text=Car+AC+Compressor'
-        },
-        {
-          title: 'مكثف/رديتر مكيف السيارة (Condenser)',
-          desc: 'يقع في مقدمة السيارة لتبريد غاز الفريون وتحويله لسائل.',
-          url: './car_condenser.jpg',
-          fallback: 'https://placehold.co/480x300/E0F2FE/0369A1?text=Car+AC+Condenser'
-        }
-      ],
-      5: [
-        {
-          title: 'ثلاجة منزلية (دورة تبريد مغلقة)',
-          desc: 'تسحب الحرارة من الداخل وتطردها للخارج عبر الشبكة الخلفية.',
-          url: './refrigerator.jpg',
-          fallback: 'https://placehold.co/480x300/ECFDF5/059669?text=Home+Refrigerator'
-        },
-        {
-          title: 'الشبكة الخلفية (المكثف) وموتور الثلاجة',
-          desc: 'الضاغط في الأسفل والمكثف لطرد الحرارة إلى المطبخ.',
-          url: './fridge_coils.jpg',
-          fallback: 'https://placehold.co/480x300/FEF3C7/92400E?text=Fridge+Back+Coils'
-        }
-      ],
-      6: [
-        {
-          title: 'ساعة قياس الفريون (Manifold Gauge)',
-          desc: 'العداد الأزرق للضغط المنخفض والأحمر للضغط العالي.',
-          url: './manifold_gauge.jpg',
-          fallback: 'https://placehold.co/480x300/E0F2FE/0369A1?text=Manifold+Gauge'
-        },
-        {
-          title: 'أسطوانة غاز التبريد (الفريون)',
-          desc: 'تُستخدم في شحن المكيفات المنزلية والسيارات والثلاجات.',
-          url: './freon_cylinder.jpg',
-          fallback: 'https://placehold.co/480x300/ECFDF5/059669?text=Refrigerant+Cylinder'
-        }
-      ],
-      7: [
-        {
-          title: 'الكباستور الكهربائي (Run Capacitor)',
-          desc: 'أشهر قطعة غيار مسؤولة عن إقلاع الضاغط والمروحة.',
-          url: './capacitor.jpg',
-          fallback: 'https://placehold.co/480x300/FEF3C7/92400E?text=AC+Run+Capacitor'
-        },
-        {
-          title: 'ثرموستات / لوحة تحكم الحرارة',
-          desc: 'يتحكم في درجة الحرارة ويفصل المكيف أو الثلاجة تلقائياً.',
-          url: './thermostat.jpg',
-          fallback: 'https://placehold.co/480x300/E0F2FE/0369A1?text=AC+Thermostat'
-        }
-      ],
-      8: [
-        {
-          title: 'فلتر الهواء الداخلي للمكيف',
-          desc: 'تنظيفه يمنع ضعف التبريد وتراكم الثلج على المواسير.',
-          url: './air_filter.jpg',
-          fallback: 'https://placehold.co/480x300/FEF3C7/B45309?text=AC+Air+Filter'
-        },
-        {
-          title: 'جهاز الكلامب ميتر (Clamp Meter)',
-          desc: 'لقياس التيار الكهربائي (الأمبير) وفحص الأعطال بأمان.',
-          url: './clamp_meter.jpg',
-          fallback: 'https://placehold.co/480x300/E0F2FE/0369A1?text=Clamp+Meter'
-        }
-      ]
-    };
-
-    // ===== روابط المراجع الإضافية لكل درس (فيديو يوتيوب مخصص + محاكاة PhET مباشرة) =====
-    const LESSON_RESOURCES = {
-      1: {
-        yt: 'شرح+دورة+التبريد+والتكييف+الاساسية+بالعربي',
-        phet: 'https://phet.colorado.edu/sims/html/states-of-matter-basics/latest/states-of-matter-basics_ar_SA.html',
-        phetLabel: '🧪 محاكاة حالات المادة والضغط'
-      },
-      2: {
-        yt: 'الفرق+بين+مكيف+الشباك+والسبليت+وتركيبه',
-        phet: 'https://phet.colorado.edu/sims/html/energy-forms-and-changes/latest/energy-forms-and-changes_ar_SA.html',
-        phetLabel: '🧪 محاكاة تحولات الطاقة والحرارة'
-      },
-      3: {
-        yt: 'شرح+التكييف+المركزي+والدكت+VRF+بالعربي',
-        phet: 'https://phet.colorado.edu/sims/html/gas-properties/latest/gas-properties_ar_SA.html',
-        phetLabel: '🧪 محاكاة خصائص الغازات والتدفق'
-      },
-      4: {
-        yt: 'شرح+دورة+تكييف+السيارة+والكمبروسر+بالعربي',
-        phet: 'https://phet.colorado.edu/sims/html/gases-intro/latest/gases-intro_ar_SA.html',
-        phetLabel: '🧪 محاكاة ضغط الغاز والتبريد'
-      },
-      5: {
-        yt: 'شرح+دورة+تبريد+الثلاجة+المنزلية+وقطع+غيارها',
-        phet: 'https://phet.colorado.edu/sims/html/energy-forms-and-changes/latest/energy-forms-and-changes_ar_SA.html',
-        phetLabel: '🧪 محاكاة انتقال الحرارة'
-      },
-      6: {
-        yt: 'طريقة+استخدام+ساعة+المانيفولد+وشحن+الفريون',
-        phet: 'https://phet.colorado.edu/sims/html/gas-properties/latest/gas-properties_ar_SA.html',
-        phetLabel: '🧪 محاكاة الضغط والحرارة للغاز'
-      },
-      7: {
-        yt: 'فحص+كباستور+المكيف+والدائرة+الكهربائية+بالعربي',
-        phet: 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_ar_SA.html',
-        phetLabel: '🧪 محاكاة الدوائر الكهربائية'
-      },
-      8: {
-        yt: 'اعطال+المكيف+الشائعة+وكيفية+اصلاحها+للمبتدئين',
-        phet: 'https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_ar_SA.html',
-        phetLabel: '🧪 محاكاة فحص الدائرة بأمان'
-      }
-    };
-
-    function getLessonResourcesHTML(lessonId) {
-      const res = LESSON_RESOURCES[lessonId] || LESSON_RESOURCES[1];
-      return `
-        <div class="mt-2.5 flex flex-wrap gap-1.5">
-          <a href="https://www.youtube.com/results?search_query=${res.yt}" target="_blank" rel="noopener"
-            class="bg-sky-50 hover:bg-sky-100 border border-sky-300 text-[#0369A1] text-[11px] font-bold px-3 py-1.5 rounded-full transition">
-            🎥 فيديو شرح الدرس ${lessonId}
-          </a>
-          <a href="${res.phet}" target="_blank" rel="noopener"
-            class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-[#059669] text-[11px] font-bold px-3 py-1.5 rounded-full transition">
-            ${res.phetLabel}
-          </a>
-        </div>`;
-    }
-
-    // ===== تحريك إطار المساعدة الافتراضية (Sprite Sheet 4x3) =====
+    let state = loadState();
+    let voiceEnabled = true;
     let avatarTimer = null;
-    // إطارات مختارة بعناية من الشبكة 4x3 (تعبير هادئ + حركة فم متناسقة بدون قفزات)
-    const TALK_FRAMES = [
-      '0% 0%', '33.33% 0%', '0% 0%', '66.66% 0%'
-    ];
-    let isAvatarTalking = false;
-    function startAvatarTalking() {
-      const frame = document.getElementById('avatarFrame');
-      const badge = document.getElementById('speakingBadge');
-      if (!frame || isAvatarTalking) return;
-      isAvatarTalking = true;
-      frame.classList.add('assistant-speaking-ring');
-      if (badge) badge.classList.remove('hidden');
-      let i = 0;
-      clearInterval(avatarTimer);
-      avatarTimer = setInterval(() => {
-        frame.style.backgroundPosition = TALK_FRAMES[i % TALK_FRAMES.length];
-        i++;
-      }, 420);
-    }
-    function stopAvatarTalking() {
-      const frame = document.getElementById('avatarFrame');
-      const badge = document.getElementById('speakingBadge');
-      isAvatarTalking = false;
-      clearInterval(avatarTimer);
-      if (frame) {
-        frame.classList.remove('assistant-speaking-ring');
-        frame.style.backgroundPosition = '0% 0%';
-      }
-      if (badge) badge.classList.add('hidden');
-    }
 
-    // ===== توليد رسم توضيحي SVG مبسط ومشرق لكل درس =====
-    function getLessonDiagramSVG(lessonId) {
-      if (lessonId === 1) {
-        return `
-        <div class="mt-2.5 bg-white border-2 border-emerald-200 rounded-2xl p-2 shadow-sm">
-          <div class="text-[11px] font-extrabold text-[#059669] text-center mb-1">🔄 مخطط دورة التبريد المغلقة</div>
-          <svg viewBox="0 0 360 130" class="w-full h-auto rounded-xl bg-[#F0FDF4]">
-            <rect x="20" y="18" width="95" height="36" rx="8" fill="#EF4444" />
-            <text x="67" y="40" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">المكثف (يطرد حرارة)</text>
-            <rect x="245" y="18" width="95" height="36" rx="8" fill="#0284C7" />
-            <text x="292" y="40" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">المبخر (يمتص حرارة)</text>
-            <rect x="20" y="78" width="95" height="36" rx="8" fill="#F59E0B" />
-            <text x="67" y="100" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">الضاغط (كمبروسر)</text>
-            <rect x="245" y="78" width="95" height="36" rx="8" fill="#10B981" />
-            <text x="292" y="100" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">صمام التمدد</text>
-            <path d="M67 78 L67 54" stroke="#F59E0B" stroke-width="3" fill="none" />
-            <path d="M115 36 L245 36" stroke="#EF4444" stroke-width="3" stroke-dasharray="6,4" fill="none" />
-            <path d="M292 54 L292 78" stroke="#0284C7" stroke-width="3" fill="none" />
-            <path d="M245 96 L115 96" stroke="#10B981" stroke-width="3" stroke-dasharray="6,4" fill="none" />
-          </svg>
-        </div>`;
-      }
-      return '';
-    }
-
-    // ===== توليد معرض الصور الحقيقية للدرس =====
-    function getRealPhotosGalleryHTML(lessonId) {
-      const photos = REAL_PHOTOS_BY_LESSON[lessonId];
-      if (!photos || !photos.length) return '';
-      const cards = photos.map(p => `
-        <div onclick="openImageLightbox('${p.url}', '${p.title.replace(/'/g, '')}', '${p.desc.replace(/'/g, '')}', '${p.fallback}')"
-          class="cursor-pointer bg-[#F8FAFC] border border-slate-200 hover:border-[#059669] rounded-xl overflow-hidden shadow-xs transition active:scale-[0.98]">
-          <div class="w-full h-28 sm:h-32 bg-slate-100 overflow-hidden">
-            <img src="${p.url}" alt="${p.title}" loading="lazy"
-              onerror="this.onerror=null;this.src='${p.fallback}';"
-              class="w-full h-full object-cover" />
-          </div>
-          <div class="p-2 text-center">
-            <div class="text-xs font-extrabold text-[#059669] leading-tight mb-0.5">${p.title}</div>
-            <div class="text-[10px] text-slate-600 leading-snug">${p.desc}</div>
-          </div>
-        </div>
-      `).join('');
-      return `
-        <div class="mt-2.5 bg-white border-2 border-sky-200 rounded-2xl p-2.5 shadow-sm">
-          <div class="text-[11px] font-extrabold text-[#0369A1] text-center mb-2">📷 صور حقيقية للمكيف / الثلاجة وقطع الغيار (اضغط للتكبير)</div>
-          <div class="grid grid-cols-2 gap-2">${cards}</div>
-        </div>`;
-    }
-
-    // ===== نافذة تكبير الصور (Lightbox) =====
-    function openImageLightbox(url, title, desc, fallback) {
-      const img = document.getElementById('lightboxImg');
-      img.onerror = function () {
-        this.onerror = null;
-        this.src = fallback;
-      };
-      img.src = url;
-      img.alt = title;
-      document.getElementById('lightboxTitle').textContent = title;
-      document.getElementById('lightboxDesc').textContent = desc;
-      document.getElementById('imageLightbox').classList.remove('hidden');
-    }
-
-    function closeImageLightbox() {
-      document.getElementById('imageLightbox').classList.add('hidden');
-    }
-
-    // ===== الصوت الناطق بالعربية + تحريك الصورة تلقائياً =====
-    function speakText(html) {
-      if (!state.voiceEnabled) return;
-      const tmp = document.createElement('div');
-      tmp.innerHTML = html;
-      const plainText = (tmp.textContent || '').trim();
-      if (!plainText) return;
-
-      // تقدير مدة النطق بناءً على سرعة القراءة العربية (حوالي 130ms لكل حرف مع حد أدنى وأقصى)
-      const estimatedMs = Math.min(Math.max(plainText.length * 125, 2500), 22000);
-      clearTimeout(window.__avatarStopFallback);
-
-      if (!('speechSynthesis' in window)) {
-        startAvatarTalking();
-        window.__avatarStopFallback = setTimeout(stopAvatarTalking, estimatedMs);
-        return;
-      }
-
+    function loadState() {
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(plainText);
-        utter.lang = 'ar-SA';
-        utter.rate = 0.92;
-        utter.volume = 1;
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
-        if (arVoice) utter.voice = arVoice;
-
-        let speechStarted = false;
-        utter.onstart = () => {
-          speechStarted = true;
-          clearTimeout(window.__avatarStopFallback);
-          startAvatarTalking();
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return {
+          currentLesson: saved.currentLesson || 1,
+          passedLessons: Array.isArray(saved.passedLessons) ? saved.passedLessons : [],
+          unlocked: Boolean(saved.unlocked),
+          examPassed: Boolean(saved.examPassed),
+          examScore: saved.examScore || 0
         };
-        utter.onboundary = () => {
-          if (state.voiceEnabled) startAvatarTalking();
-        };
-        utter.onend = () => {
-          clearTimeout(window.__avatarStopFallback);
-          stopAvatarTalking();
-        };
-        utter.onerror = () => {
-          clearTimeout(window.__avatarStopFallback);
-          stopAvatarTalking();
-        };
-
-        window.speechSynthesis.speak(utter);
-
-        // احتياط فقط إذا لم يطلق المتصفح onstart خلال 600ms
-        window.__avatarStopFallback = setTimeout(() => {
-          if (!speechStarted && !window.speechSynthesis.speaking) {
-            stopAvatarTalking();
-          } else if (!speechStarted) {
-            startAvatarTalking();
-            window.__avatarStopFallback = setTimeout(stopAvatarTalking, estimatedMs);
-          }
-        }, 600);
       } catch (e) {
-        stopAvatarTalking();
+        return { currentLesson: 1, passedLessons: [], unlocked: false, examPassed: false, examScore: 0 };
       }
     }
 
-    function toggleVoice() {
-      state.voiceEnabled = !state.voiceEnabled;
-      document.getElementById('voiceIcon').textContent = state.voiceEnabled ? '🔊' : '🔇';
-      if (!state.voiceEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        clearTimeout(window.__avatarStopFallback);
-        stopAvatarTalking();
-      } else if (state.voiceEnabled) {
-        // نطق جملة قصيرة فوراً لتفعيل الصوت في المتصفح وتحريك الصورة
-        speakText('مرحباً بك! تم تفعيل الصوت بنجاح، أنا جاهزة لشرح الدروس معك.');
-      }
-      saveState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
-    // ===== قفل الدروس بالتسلسل =====
-    function isLessonUnlocked(lessonId) {
+    function isLessonAccessible(lessonId) {
+      if (lessonId > FREE_LESSONS_LIMIT && !state.unlocked) return false;
       if (lessonId === 1) return true;
-      return state.completed.includes(lessonId - 1);
+      return state.passedLessons.includes(lessonId - 1);
     }
 
-    // ===== رسم قائمة الدروس وتحديث التقدم =====
-    function renderLessonList() {
-      const nav = document.getElementById('lessonList');
-      nav.innerHTML = LESSONS.map(l => {
-        const done = state.completed.includes(l.id);
-        const unlocked = isLessonUnlocked(l.id);
-        const active = state.currentLesson === l.id;
+    function renderSidebar() {
+      const list = document.getElementById('lessonsList');
+      list.innerHTML = '';
+
+      LESSONS.forEach((lesson) => {
+        const isPassed = state.passedLessons.includes(lesson.id);
+        const isPayLocked = lesson.id > FREE_LESSONS_LIMIT && !state.unlocked;
+        const isQuizLocked = !isLessonAccessible(lesson.id);
+        const isActive = state.currentLesson === lesson.id;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-right p-3 rounded-xl border transition flex items-center justify-between gap-2 ${
+          isActive
+            ? 'bg-emerald-700 text-white border-emerald-700 shadow'
+            : isPayLocked
+            ? 'bg-amber-50 text-amber-900 border-amber-300'
+            : isQuizLocked
+            ? 'bg-slate-100 text-slate-500 border-slate-200'
+            : 'bg-white hover:bg-emerald-50 text-slate-800 border-emerald-200'
+        }`;
+
+        let statusIcon = isPassed ? '✅' : isPayLocked ? '🔑' : isQuizLocked ? '🔒' : '📖';
+        btn.innerHTML = `
+          <div>
+            <div class="text-xs opacity-80 font-bold">الدرس ${lesson.id} ${lesson.id > FREE_LESSONS_LIMIT ? '• مدفوع' : '• مجاني'}</div>
+            <div class="text-sm font-extrabold leading-snug">${lesson.title}</div>
+          </div>
+          <span class="text-base shrink-0">${statusIcon}</span>
+        `;
+
+        btn.onclick = () => {
+          if (isPayLocked) {
+            openUnlockModal();
+            return;
+          }
+          if (isQuizLocked) {
+            appendAssistantMessage(`🔒 يجب أولاً اجتياز اختبار <strong>الدرس ${lesson.id - 1}</strong> لفتح هذا الدرس.`);
+            return;
+          }
+          selectLesson(lesson.id);
+        };
+
+        list.appendChild(btn);
+      });
+
+      const pct = Math.round((state.passedLessons.length / LESSONS.length) * 100);
+      document.getElementById('progressText').textContent = `${state.passedLessons.length} / ${LESSONS.length}`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function selectLesson(lessonId) {
+      state.currentLesson = lessonId;
+      saveState();
+      renderSidebar();
+      renderLessonView(lessonId);
+    }
+
+    function renderLessonView(lessonId) {
+      const lesson = LESSONS.find((l) => l.id === lessonId) || LESSONS[0];
+      const container = document.getElementById('chatContainer');
+      container.innerHTML = '';
+
+      const photosHtml = lesson.photos.map((p) => {
+        const src = `./${p.file}`;
+        const fallback = `https://placehold.co/600x400/ecfdf5/065f46?text=${encodeURIComponent(p.label)}`;
         return `
-          <button onclick="openLesson(${l.id})"
-            class="w-full text-right p-2.5 rounded-xl border-2 transition flex items-center gap-2.5 ${active ? 'bg-emerald-50 border-[#059669] shadow-sm' : unlocked ? 'bg-white border-amber-200 hover:border-emerald-300' : 'bg-slate-100 border-slate-200 opacity-75'}">
-            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 ${done ? 'bg-[#059669] text-white' : unlocked ? 'bg-amber-100' : 'bg-slate-200 text-slate-500'}">${done ? '✓' : unlocked ? l.icon : '🔒'}</span>
-            <div class="min-w-0 flex-1">
-              <div class="text-xs font-extrabold text-slate-800 truncate">${l.id}. ${l.title}</div>
-              <div class="text-[10px] text-slate-500 truncate">${done ? 'تم اجتياز الاختبار ✅' : unlocked ? l.subtitle : 'مقفل — اجتز اختبار الدرس السابق'}</div>
+          <div onclick="openLightbox('${src}', '${p.label}', '${p.note}')"
+            class="cursor-pointer bg-slate-50 border border-emerald-200 rounded-xl overflow-hidden hover:shadow-md transition">
+            <img src="${src}" alt="${p.label}" onerror="this.onerror=null;this.src='${fallback}';"
+              class="w-full h-40 object-cover bg-slate-200" />
+            <div class="p-2.5">
+              <div class="font-bold text-xs text-emerald-900">${p.label}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${p.note}</div>
             </div>
-          </button>`;
+          </div>
+        `;
       }).join('');
 
-      const pct = Math.round((state.completed.length / LESSONS.length) * 100);
-      document.getElementById('progressBar').style.width = pct + '%';
-      document.getElementById('progressText').textContent = `تم إكمال ${state.completed.length} من ${LESSONS.length} دروس • النقاط: ${state.score}`;
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(lesson.youtubeQuery)}`;
+
+      const card = document.createElement('div');
+      card.className = 'bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-4';
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-extrabold bg-emerald-700 text-white px-2.5 py-1 rounded-full">الدرس ${lesson.id} من 8</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-emerald-950 mt-2">${lesson.title}</h3>
+          </div>
+          <button onclick="speakText('${lesson.title}. ${lesson.summary}')" type="button"
+            class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-xs px-3 py-2 rounded-xl">
+            🗣️ استمع للشرح
+          </button>
+        </div>
+
+        <p class="text-sm text-slate-800 leading-relaxed font-semibold">${lesson.summary}</p>
+
+        <ul class="space-y-1.5 text-sm text-slate-700 list-disc pr-5">
+          ${lesson.details.map((d) => `<li>${d}</li>`).join('')}
+        </ul>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${photosHtml}</div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="${ytUrl}" target="_blank" rel="noopener"
+            class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition">
+            ▶️ فيديو يوتيوب للدرس
+          </a>
+          <a href="${lesson.phetUrl}" target="_blank" rel="noopener"
+            class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl transition">
+            🧪 محاكاة تفاعلية (PhET)
+          </a>
+        </div>
+
+        <div id="lessonQuizBox" class="bg-white border-2 border-amber-300 rounded-xl p-4 space-y-3">
+          <div class="font-extrabold text-sm text-amber-950">🎯 اختبار الدرس (اجتيازه يفتح الدرس التالي):</div>
+          <p class="text-sm font-bold text-slate-800">${lesson.quiz.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${lesson.quiz.options.map((opt, idx) => `
+              <button onclick="answerLessonQuiz(${lesson.id}, ${idx})" type="button"
+                class="text-right bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quizFeedback" class="text-xs font-extrabold"></div>
+        </div>
+      `;
+
+      container.appendChild(card);
+      renderQuickReplies(lesson);
     }
 
-    // ===== المحادثة =====
-    function scrollToBottom() {
-      const box = document.getElementById('chatMessages');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function addUserMessage(text) {
-      const box = document.getElementById('chatMessages');
-      const div = document.createElement('div');
-      div.className = 'flex justify-start';
-      div.innerHTML = `<div class="bg-[#059669] text-white rounded-2xl rounded-tr-sm px-3.5 py-2 max-w-[85%] text-sm shadow-sm">${text}</div>`;
-      box.appendChild(div);
-      scrollToBottom();
-    }
-
-    function addBotMessage(html, extraHtml = '') {
-      const box = document.getElementById('chatMessages');
-      const div = document.createElement('div');
-      div.className = 'flex justify-end';
-      div.innerHTML = `<div class="bg-white border border-emerald-200 text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 max-w-[92%] sm:max-w-[84%] text-sm leading-relaxed shadow-sm">${html}${extraHtml}</div>`;
-      box.appendChild(div);
-      scrollToBottom();
-      speakText(html);
-    }
-
-    function botReplyWithDelay(html, extraHtml = '', delay = 500) {
-      return new Promise(resolve => {
-        document.getElementById('typingIndicator').classList.remove('hidden');
-        scrollToBottom();
-        setTimeout(() => {
-          document.getElementById('typingIndicator').classList.add('hidden');
-          addBotMessage(html, extraHtml);
-          resolve();
-        }, delay);
-      });
-    }
-
-    function handleUserSubmit(event) {
-      event.preventDefault();
-      const input = document.getElementById('userInput');
-      const text = (input.value || '').trim();
-      if (!text) return;
-      input.value = '';
-      addUserMessage(text);
-
-      const q = text.toLowerCase();
-      let reply = 'سؤال ممتاز! يمكنك تصفح الدروس الثمانية من القائمة الجانبية، أو الضغط على <strong>اختبرني</strong> لإكمال الدرس الحالي وفتح التالي.';
-      if (q.includes('فريون') || q.includes('غاز')) {
-        reply = '🧪 أشهر أنواع الفريون: <strong>R22</strong> (قديم)، <strong>R410A / R32</strong> (سبليت ومركزي حديث)، و<strong>R134a / R600a</strong> (السيارات والثلاجات). ولا تشحن فريون أبداً قبل فحص التسريب وعمل تفريغ (Vacuum)!';
-      } else if (q.includes('كباستور') || q.includes('زن')) {
-        reply = '⚡ إذا كان الضاغط يصدر صوت <strong>زنة</strong> ولا يدور، فغالباً السبب هو ضعف أو انتفاخ <strong>الكباستور (Run Capacitor)</strong>. افصل الكهرباء أولاً ثم افحصه.';
-      } else if (q.includes('ثلج') || q.includes('مواسير')) {
-        reply = '❄️ تكوّن الثلج على المواسير يحدث غالباً بسبب <strong>اتساخ فلتر الهواء</strong> أو <strong>نقص الفريون</strong> أو ضعف مروحة الوحدة الداخلية.';
-      } else if (q.includes('شباك') || q.includes('سبليت')) {
-        reply = '🏠 <strong>مكيف الشباك</strong> يجمع كل أجزائه في صندوق واحد، أما <strong>السبليت</strong> فهو أهدأ وأكثر توفيراً للطاقة وينقسم إلى وحدة داخلية وخارجية.';
-      } else if (q.includes('سيارة') || q.includes('سيارات')) {
-        reply = '🚗 كمبروسر السيارة يستمد حركته غالباً من سير المحرك عبر كلتش كهربائي، وأشهر غاز مستخدم فيها هو <strong>R134a</strong> أو <strong>R1234yf</strong>.';
-      } else if (q.includes('ثلاجة') || q.includes('فريزر')) {
-        reply = '🧊 الثلاجة تعمل بنفس دورة التبريد، و<strong>الثرموستات</strong> هو الذي يفصل الضاغط (الموتور) عند الوصول لدرجة البرودة المطلوبة.';
+    function answerLessonQuiz(lessonId, choiceIdx) {
+      const lesson = LESSONS.find((l) => l.id === lessonId);
+      const feedback = document.getElementById('quizFeedback');
+      if (choiceIdx === lesson.quiz.answer) {
+        if (!state.passedLessons.includes(lessonId)) {
+          state.passedLessons.push(lessonId);
+          saveState();
+        }
+        feedback.className = 'text-xs font-extrabold text-emerald-700';
+        feedback.textContent = '✅ إجابة صحيحة! تم اجتياز الدرس بنجاح.';
+        renderSidebar();
+        speakText('أحسنت! إجابة صحيحة.');
+      } else {
+        feedback.className = 'text-xs font-extrabold text-rose-700';
+        feedback.textContent = '❌ إجابة غير دقيقة، حاول مرة أخرى بعد مراجعة الشرح.';
       }
-      botReplyWithDelay(reply, '', 450);
     }
 
-    function renderQuickReplies(lessonId) {
-      const qr = document.getElementById('quickReplies');
-      const done = state.completed.includes(lessonId);
-      const nextId = lessonId < LESSONS.length ? lessonId + 1 : null;
-      const allDone = state.completed.length >= LESSONS.length;
-      qr.innerHTML = `
-        <button onclick="startQuiz(${lessonId})" class="bg-amber-100 hover:bg-amber-200 text-[#92400E] border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-full transition">🎯 ${done ? 'إعادة اختبار الدرس' : 'اختبرني لفتح الدرس التالي'}</button>
-        ${nextId ? `<button onclick="openLesson(${nextId})" class="${done ? 'bg-emerald-100 hover:bg-emerald-200 text-[#059669] border-emerald-300' : 'bg-slate-100 text-slate-500 border-slate-300'} border text-xs font-bold px-3 py-1.5 rounded-full transition">${done ? '⬅️ الدرس التالي' : '🔒 الدرس التالي (مقفل)'}</button>` : ''}
-        ${allDone ? `<button onclick="openFinalExamModal()" class="bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow">📝 الاختبار النهائي</button>` : ''}
-        ${state.finalExamPassed ? `<button onclick="openCertificateModal()" class="bg-[#F59E0B] text-white text-xs font-bold px-3 py-1.5 rounded-full shadow">🏆 استلام الشهادة</button>` : ''}
+    function renderQuickReplies(lesson) {
+      const box = document.getElementById('quickReplies');
+      const nextId = lesson.id + 1;
+      const canNext = nextId <= LESSONS.length && state.passedLessons.includes(lesson.id);
+
+      box.innerHTML = `
+        <button onclick="goNextLesson(${nextId})" type="button"
+          class="${canNext ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-200 text-slate-600'} font-bold text-xs px-3.5 py-2 rounded-xl transition">
+          ${nextId > LESSONS.length ? '🏆 التوجه للاختبار النهائي' : canNext ? '⬅️ الدرس التالي' : '🔒 أكمل اختبار الدرس أولاً'}
+        </button>
+        <button onclick="appendAssistantMessage('💡 نصيحة فنية: افصل القاطع الكهربائي دائماً قبل فك أي غطاء أو قياس الكباستور.')" type="button"
+          class="bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 font-bold text-xs px-3 py-2 rounded-xl">
+          💡 نصيحة سريعة
+        </button>
       `;
     }
 
-    async function openLesson(lessonId) {
-      if (!isLessonUnlocked(lessonId)) {
-        addBotMessage(`🔒 <strong>الدرس ${lessonId} مقفل حالياً!</strong><br>يرجى أولاً قراءة <strong>الدرس ${lessonId - 1}</strong> والنجاح في اختباره بالضغط على زر <em>"اختبرني لفتح الدرس التالي"</em>.`);
-        return;
-      }
-      const lesson = LESSONS.find(l => l.id === lessonId);
-      if (!lesson) return;
-      state.currentLesson = lessonId;
-      if (window.innerWidth < 768) {
-        document.getElementById('sidebar').classList.add('translate-x-full');
-        document.getElementById('sidebarOverlay').classList.add('hidden');
-      }
-      addUserMessage(`${lesson.icon} الدرس ${lesson.id}: ${lesson.title}`);
-      for (let i = 0; i < lesson.chunks.length; i++) {
-        let extra = '';
-        if (i === 0) extra = getLessonDiagramSVG(lessonId);
-        if (i === lesson.chunks.length - 1) {
-          extra += getRealPhotosGalleryHTML(lessonId);
-          extra += getLessonResourcesHTML(lessonId);
-        }
-        await botReplyWithDelay(lesson.chunks[i], extra, i === 0 ? 450 : 750);
-      }
-      renderLessonList();
-      renderQuickReplies(lessonId);
-    }
-
-    function startQuiz(lessonId) {
-      const lesson = LESSONS.find(l => l.id === lessonId);
-      if (!lesson || !lesson.quiz) return;
-      const q = lesson.quiz;
-      const btns = q.options.map((opt, idx) =>
-        `<button onclick="answerQuiz(${lessonId}, ${idx})" class="w-full text-right bg-[#F8FAFC] hover:bg-emerald-50 border border-slate-300 hover:border-[#059669] rounded-xl px-3 py-2 text-xs sm:text-sm font-bold transition">${opt}</button>`
-      ).join('');
-      addBotMessage(`<div class="font-extrabold text-[#0369A1] mb-2">❓ اختبار الدرس ${lessonId} (مطلوب لفتح التالي): ${q.question}</div><div class="space-y-1.5">${btns}</div>`);
-    }
-
-    function answerQuiz(lessonId, idx) {
-      const q = LESSONS.find(l => l.id === lessonId).quiz;
-      if (idx === q.correct) {
-        if (!state.completed.includes(lessonId)) {
-          state.completed.push(lessonId);
-          state.score += 25;
-        }
-        saveState();
-        renderLessonList();
-        renderQuickReplies(lessonId);
-        const nextMsg = lessonId < LESSONS.length
-          ? `<br>🔓 <strong>تم فتح الدرس ${lessonId + 1} بنجاح!</strong>`
-          : `<br>🎉 <strong>مبروك! أنهيت جميع الدروس الـ 8! يمكنك الآن دخول الاختبار النهائي للحصول على الشهادة.</strong>`;
-        addBotMessage(`✅ <strong>إجابة صحيحة! أحسنت!</strong><br>${q.explain}${nextMsg}`);
-      } else {
-        addBotMessage(`❌ <strong>إجابة غير صحيحة — حاول مرة أخرى!</strong><br>يجب النجاح في اختبار الدرس لفتح الدرس التالي.`);
-      }
-    }
-
-    // ===== نافذة الاختبار النهائي =====
-    function openFinalExamModal() {
-      const body = document.getElementById('finalExamBody');
-      body.innerHTML = FINAL_EXAM_QUESTIONS.map((item, qIdx) => `
-        <div class="bg-white border border-amber-200 rounded-xl p-3">
-          <div class="font-extrabold text-slate-800 mb-2">${qIdx + 1}. ${item.q}</div>
-          <div class="space-y-1.5">
-            ${item.opts.map((opt, oIdx) => `
-              <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-emerald-50 cursor-pointer text-xs sm:text-sm">
-                <input type="radio" name="fq_${qIdx}" value="${oIdx}" class="accent-[#059669]" />
-                <span>${opt}</span>
-              </label>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
-      document.getElementById('finalExamResultText').textContent = 'أجب على جميع الأسئلة ثم اضغط تسليم.';
-      document.getElementById('finalExamModal').classList.remove('hidden');
-    }
-    function closeFinalExamModal() {
-      document.getElementById('finalExamModal').classList.add('hidden');
-    }
-    function submitFinalExam() {
-      let correct = 0;
-      let answered = 0;
-      FINAL_EXAM_QUESTIONS.forEach((item, qIdx) => {
-        const picked = document.querySelector(`input[name="fq_${qIdx}"]:checked`);
-        if (picked) {
-          answered++;
-          if (Number(picked.value) === item.a) correct++;
-        }
-      });
-      if (answered < FINAL_EXAM_QUESTIONS.length) {
-        document.getElementById('finalExamResultText').textContent = `⚠️ يرجى الإجابة على جميع الأسئلة (${answered}/${FINAL_EXAM_QUESTIONS.length})`;
-        return;
-      }
-      const pct = Math.round((correct / FINAL_EXAM_QUESTIONS.length) * 100);
-      if (pct >= 70) {
-        state.finalExamPassed = true;
-        state.finalExamScore = pct;
-        saveState();
-        renderQuickReplies(state.currentLesson);
-        closeFinalExamModal();
-        addBotMessage(`🎉 <strong>مبروك النجاح في الاختبار النهائي بنسبة ${pct}%!</strong><br>تم فتح <strong>شهادة إتمام الدورة</strong> باسمك. اضغط على زر <em>الشهادة</em> بالأعلى.`);
-        openCertificateModal();
-      } else {
-        document.getElementById('finalExamResultText').textContent = `❌ نتيجتك ${pct}% (المطلوب 70% فأعلى). راجع الدروس وأعد المحاولة!`;
-      }
-    }
-
-    // ===== التحكم في النوافذ =====
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('translate-x-full');
-      document.getElementById('sidebarOverlay').classList.toggle('hidden');
-    }
-    function openCertificateModal() {
-      if (state.completed.length < LESSONS.length) {
-        addBotMessage(`🔒 <strong>الشهادة مقفلة!</strong><br>يجب أولاً إكمال الدروس الثمانية واجتياز اختبار كل درس (حالياً: ${state.completed.length} من ${LESSONS.length}).`);
-        return;
-      }
-      if (!state.finalExamPassed) {
-        addBotMessage(`🔒 <strong>الشهادة تتطلب اجتياز الاختبار النهائي!</strong><br>سيتم فتح الاختبار النهائي لك الآن — درجة النجاح 70% فأعلى.`);
+    function goNextLesson(nextId) {
+      if (nextId > LESSONS.length) {
         openFinalExamModal();
         return;
       }
-      document.getElementById('certDate').textContent = new Date().toLocaleDateString('ar-YE');
-      document.getElementById('certScoreBadge').textContent = state.finalExamScore + '%';
-      document.getElementById('certModal').classList.remove('hidden');
+      if (nextId > FREE_LESSONS_LIMIT && !state.unlocked) {
+        openUnlockModal();
+        return;
+      }
+      if (!state.passedLessons.includes(nextId - 1)) {
+        appendAssistantMessage('⚠️ يجب النجاح في اختبار الدرس الحالي أولاً.');
+        return;
+      }
+      selectLesson(nextId);
     }
-    function closeCertificateModal() {
-      document.getElementById('certModal').classList.add('hidden');
+
+    function appendAssistantMessage(htmlText) {
+      const container = document.getElementById('chatContainer');
+      const bubble = document.createElement('div');
+      bubble.className = 'bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-slate-800';
+      bubble.innerHTML = htmlText;
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
     }
-    function openResetModal() {
-      document.getElementById('resetModal').classList.remove('hidden');
+
+    function handleUserSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendAssistantMessage(`<strong>أنت:</strong> ${escapeHtml(text)}`);
+      input.value = '';
+
+      let reply = 'شرح ممتاز! راجع النقاط العملية في الدرس الحالي، ويمكنك فتح فيديو اليوتيوب أو المحاكاة التفاعلية بالأسفل.';
+      if (text.includes('فريون') || text.includes('شحن')) {
+        reply = 'قبل شحن الفريون تأكد من عدم وجود تسريب وإجراء التفريغ (Vacuum) ثم الشحن حسب الوزن الموصى به.';
+      } else if (text.includes('كباستور') || text.includes('كهربا')) {
+        reply = 'الكباستور الضعيف يسبب طنيناً دون دوران المروحة أو الضاغط، ويجب تفريغه بأمان قبل الفحص.';
+      } else if (text.includes('سعر') || text.includes('دفع') || text.includes('كود')) {
+        reply = 'قيمة التطبيق 5,000 ريال، وللحصول على كود التفعيل تواصل مع الأستاذ عمر حسان عبره على واتساب 967737219181.';
+      }
+
+      appendAssistantMessage(`<strong>المساعدة الافتراضية:</strong> ${reply}`);
+      speakText(reply);
     }
-    function closeResetModal() {
-      document.getElementById('resetModal').classList.add('hidden');
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
-    function confirmResetProgress() {
-      state = { currentLesson: 1, completed: [], score: 0, voiceEnabled: state.voiceEnabled, finalExamPassed: false, finalExamScore: 0 };
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('toggleVoiceBtn');
+      btn.textContent = voiceEnabled ? '🔊 الصوت مفعّل' : '🔇 الصوت مغلق';
+      if (!voiceEnabled) stopAvatarSpeech();
+    }
+
+    function speakText(text) {
+      if (!voiceEnabled) return;
+      startAvatarSpeech();
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'ar-SA';
+          utter.rate = 0.95;
+          utter.onend = () => stopAvatarSpeech();
+          utter.onerror = () => stopAvatarSpeech();
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+      setTimeout(() => stopAvatarSpeech(), Math.min(9000, Math.max(2500, text.length * 65)));
+    }
+
+    const SPRITE_FRAMES = [
+      '0% 0%', '33.33% 0%', '66.66% 0%',
+      '0% 50%', '33.33% 50%', '66.66% 50%'
+    ];
+
+    function startAvatarSpeech() {
+      const sprite = document.getElementById('avatarSprite');
+      const badge = document.getElementById('speakingBadge');
+      badge.classList.remove('hidden');
+      clearInterval(avatarTimer);
+      let idx = 0;
+      avatarTimer = setInterval(() => {
+        sprite.style.backgroundPosition = SPRITE_FRAMES[idx % SPRITE_FRAMES.length];
+        idx++;
+      }, 460);
+    }
+
+    function stopAvatarSpeech() {
+      clearInterval(avatarTimer);
+      const sprite = document.getElementById('avatarSprite');
+      const badge = document.getElementById('speakingBadge');
+      badge.classList.add('hidden');
+      sprite.style.backgroundPosition = '0% 0%';
+    }
+
+    function openLightbox(src, title, caption) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxTitle').textContent = title;
+      document.getElementById('lightboxCaption').textContent = caption;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    function openUnlockModal() {
+      document.getElementById('unlockModal').classList.remove('hidden');
+    }
+
+    function closeUnlockModal() {
+      document.getElementById('unlockModal').classList.add('hidden');
+    }
+
+    function verifyActivationCode() {
+      const code = document.getElementById('activationInput').value.trim().toUpperCase();
+      const msg = document.getElementById('activationMsg');
+      if (VALID_CODES.includes(code)) {
+        state.unlocked = true;
+        saveState();
+        msg.className = 'text-xs font-bold text-emerald-700';
+        msg.textContent = '✅ تم تفعيل النسخة الكاملة بنجاح!';
+        renderSidebar();
+        setTimeout(() => closeUnlockModal(), 800);
+      } else {
+        msg.className = 'text-xs font-bold text-rose-700';
+        msg.textContent = '❌ الكود غير صحيح. تواصل مع الأستاذ عمر حسان عبره.';
+      }
+    }
+
+    function openFinalExamModal() {
+      const modal = document.getElementById('examModal');
+      const lockedNotice = document.getElementById('examLockedNotice');
+      const qBox = document.getElementById('examQuestionsContainer');
+      const submitBtn = document.getElementById('submitExamBtn');
+      modal.classList.remove('hidden');
+
+      const allPassed = state.passedLessons.length >= LESSONS.length;
+      if (!state.unlocked || !allPassed) {
+        lockedNotice.classList.remove('hidden');
+        qBox.innerHTML = '';
+        submitBtn.classList.add('hidden');
+        return;
+      }
+
+      lockedNotice.classList.add('hidden');
+      submitBtn.classList.remove('hidden');
+      qBox.innerHTML = FINAL_EXAM.map((item, i) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="text-sm font-bold text-slate-900">${item.q}</div>
+          ${item.opts.map((opt, idx) => `
+            <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <input type="radio" name="exam_q_${i}" value="${idx}" />
+              <span>${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function closeExamModal() {
+      document.getElementById('examModal').classList.add('hidden');
+    }
+
+    function submitFinalExam() {
+      let correct = 0;
+      FINAL_EXAM.forEach((item, i) => {
+        const chosen = document.querySelector(`input[name="exam_q_${i}"]:checked`);
+        if (chosen && Number(chosen.value) === item.ans) correct++;
+      });
+
+      const pct = Math.round((correct / FINAL_EXAM.length) * 100);
+      if (pct >= 60) {
+        state.examPassed = true;
+        state.examScore = pct;
+        saveState();
+        document.getElementById('certificateBox').classList.remove('hidden');
+        document.getElementById('examScoreText').textContent = `نتيجة الاختبار النهائي: ${pct}% (${correct} من ${FINAL_EXAM.length})`;
+      } else {
+        appendAssistantMessage(`⚠️ نتيجتك ${pct}%. تحتاج 60% على الأقل لإصدار الشهادة.`);
+      }
+    }
+
+    function resetProgress() {
+      state = { currentLesson: 1, passedLessons: [], unlocked: false, examPassed: false, examScore: 0 };
       saveState();
-      closeResetModal();
-      document.getElementById('chatMessages').innerHTML = '';
-      renderLessonList();
-      showWelcome();
+      renderSidebar();
+      renderLessonView(1);
     }
 
-    function showWelcome() {
-      addBotMessage(
-        'مرحباً بك يا بطل في <strong>دورة التكييف والتبريد الشاملة</strong> بإشراف <strong>الأستاذ عمر حسان عبره</strong> 👋<br>' +
-        'تشمل هذه الدورة بالصور الحقيقية والشرح المبسط:<br>' +
-        '• مكيفات المنازل (<strong>الشباك والسبليت</strong>)<br>' +
-        '• <strong>التكييف المركزي</strong> لعدة غرف والمباني<br>' +
-        '• <strong>تكييف السيارات</strong> وقطع غيارها<br>' +
-        '• تبريد <strong>الثلاجات المنزلية</strong> والأعطال الشائعة'
-      );
-      renderQuickReplies(1);
-    }
-
-    // ===== تشغيل التطبيق =====
-    window.onload = function () {
-      loadState();
-      document.getElementById('voiceIcon').textContent = state.voiceEnabled ? '🔊' : '🔇';
-      renderLessonList();
-      showWelcome();
-    };
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderLessonView(state.currentLesson <= FREE_LESSONS_LIMIT || state.unlocked ? state.currentLesson : 1);
+    });
   </script>
 </body>
 </html>
