@@ -34,9 +34,26 @@
       animation: pulseDot 0.9s infinite ease-in-out;
     }
 
+    /* طباعة الشهادة فقط على صفحة واحدة نظيفة */
     @media print {
+      body * { visibility: hidden !important; }
+      #certificatePrintArea, #certificatePrintArea * { visibility: visible !important; }
+      #certificatePrintArea {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 24px !important;
+        background: #fff !important;
+        border: 6px double #d97706 !important;
+        border-radius: 16px !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+      }
       .no-print { display: none !important; }
-      body { background: #fff !important; }
     }
   </style>
 </head>
@@ -78,8 +95,40 @@
     </div>
   </header>
 
+  <!-- شاشة الترحيب الافتتاحية (تظهر أول ما يفتح المتدرب الصفحة) -->
+  <section id="welcomeScreen" class="no-print max-w-4xl w-full mx-auto px-3 sm:px-6 py-8 flex-1 flex items-center justify-center">
+    <div class="w-full bg-white/95 border-2 border-emerald-200 rounded-3xl shadow-xl p-6 sm:p-10 text-center space-y-6">
+      <div class="relative w-32 h-28 sm:w-40 sm:h-36 mx-auto rounded-3xl overflow-hidden border-4 border-amber-400 bg-slate-900 shadow-lg">
+        <div id="welcomeAvatarSprite" class="avatar-sprite" style="background-position: 0% 0%;"></div>
+      </div>
+
+      <div class="space-y-2">
+        <span class="inline-block text-xs font-extrabold bg-emerald-100 text-emerald-900 px-3.5 py-1 rounded-full">
+          مرحباً بك في المنصة التفاعلية
+        </span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-emerald-950">
+          دورة التكييف والتبريد الشاملة
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 font-semibold">
+          بإشراف <strong class="text-emerald-800">الأستاذ عمر حسان عبره</strong> • 8 دروس عملية + اختبارات + شهادة معتمدة
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button onclick="startCourseFromWelcome()" type="button"
+          class="bg-gradient-to-l from-emerald-700 to-emerald-600 hover:from-emerald-800 hover:to-emerald-700 text-white font-extrabold text-base sm:text-lg px-8 py-3.5 rounded-2xl shadow-lg transition">
+          🚀 البدء بالدورة
+        </button>
+        <button onclick="openUnlockModal()" type="button"
+          class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow transition">
+          🔑 تفعيل الدورة
+        </button>
+      </div>
+    </div>
+  </section>
+
   <!-- المحتوى الرئيسي -->
-  <div class="max-w-7xl w-full mx-auto flex-1 flex flex-col lg:flex-row gap-4 p-3 sm:p-5">
+  <div id="courseWorkspace" class="hidden max-w-7xl w-full mx-auto flex-1 flex-col lg:flex-row gap-4 p-3 sm:p-5">
 
     <!-- القائمة الجانبية للدروس -->
     <aside class="no-print w-full lg:w-80 shrink-0 bg-white/95 rounded-2xl shadow-md border border-emerald-200 p-4 flex flex-col gap-3 h-fit">
@@ -123,7 +172,7 @@
       </form>
 
       <!-- فوتر المطور -->
-      <footer class="px-3 sm:px-5 py-3 bg-emerald-950 text-emerald-50 border-t border-emerald-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <footer class="no-print px-3 sm:px-5 py-3 bg-emerald-950 text-emerald-50 border-t border-emerald-800 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div>
           تطوير وإشراف: <strong class="text-amber-300">الأستاذ عمر حسان عبره</strong> — لطلب التطبيق أو أي تصميم تواصل واتساب:
           <span dir="ltr" class="font-bold text-white">967737219181</span>
@@ -168,6 +217,7 @@
       <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950 space-y-1">
         <div>المطور: <strong>الأستاذ عمر حسان عبره</strong></div>
         <div>واتساب / اتصال: <strong dir="ltr">967737219181</strong></div>
+        <div>أكواد الفترة الحالية: <strong dir="ltr">OMAR-JAN2027</strong> أو <strong dir="ltr">OMAR-FEB2027</strong></div>
       </div>
       <div class="flex gap-2">
         <a href="https://wa.me/967737219181?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0%20%D8%B9%D9%85%D8%B1%D8%8C%20%D8%AF%D9%81%D8%B9%D8%AA%20%D9%82%D9%8A%D9%85%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20(5000%20%D8%B1%D9%8A%D8%A7%D9%84)%20%D9%88%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%83%D9%88%D8%AF%20%D8%A7%D9%84%D8%AA%D9%81%D8%B9%D9%8A%D9%84."
@@ -194,8 +244,8 @@
 
   <!-- نافذة الاختبار النهائي والشهادة -->
   <div id="examModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4 my-auto">
-      <div class="flex items-center justify-between border-b pb-3">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4 my-auto">
+      <div class="no-print flex items-center justify-between border-b pb-3">
         <h3 class="text-lg font-extrabold text-emerald-900">🏆 الاختبار النهائي والشهادة</h3>
         <button onclick="closeExamModal()" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
       </div>
@@ -207,20 +257,57 @@
 
       <div id="examQuestionsContainer" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1"></div>
 
-      <div id="certificateBox" class="hidden border-4 border-double border-amber-500 bg-amber-50/70 rounded-2xl p-5 text-center space-y-3">
-        <div class="text-xs font-bold text-emerald-800">شهادة إتمام دورة تدريبية</div>
-        <h4 class="text-xl font-extrabold text-emerald-950">أساسيات واحتراف التكييف والتبريد</h4>
-        <input id="studentNameInput" type="text" placeholder="اكتب اسمك الكامل هنا"
+      <div id="certificatePrintArea" class="hidden border-4 border-double border-amber-500 bg-amber-50/70 rounded-2xl p-5 sm:p-7 text-center space-y-4">
+        <div class="text-xs font-extrabold text-emerald-800 tracking-wide">شهادة إتمام دورة تدريبية معتمدة</div>
+        <h4 class="text-2xl font-extrabold text-emerald-950">أساسيات واحتراف التكييف والتبريد</h4>
+        <p class="text-sm text-slate-700">تُمنح هذه الشهادة تقديراً لإتمام المتدرب:</p>
+        <input id="studentNameInput" type="text" oninput="updateCertState()" placeholder="اكتب اسمك الكامل هنا"
           class="w-full max-w-sm mx-auto block text-center border-2 border-dashed border-emerald-600 bg-white rounded-xl px-3 py-2 font-bold text-emerald-950" />
         <p id="examScoreText" class="text-sm font-bold text-slate-700"></p>
-        <p class="text-xs text-emerald-800 font-bold">مع تحيات الأستاذ عمر حسان عبره — واتساب: 967737219181</p>
-        <button onclick="window.print()" type="button"
-          class="no-print bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-2 rounded-xl text-sm">
-          🖨️ طباعة / حفظ PDF
-        </button>
+        <p id="certMetaText" class="text-xs text-slate-600 font-semibold"></p>
+
+        <!-- التوقيع الإلكتروني وختم شركة 3D Axis -->
+        <div class="grid grid-cols-2 gap-4 items-center pt-4 border-t border-amber-300/70">
+          <div class="text-center space-y-1">
+            <svg viewBox="0 0 200 60" class="w-36 h-12 mx-auto text-emerald-950" fill="none">
+              <path d="M12 42 C32 14, 48 52, 72 28 C88 12, 100 46, 126 30 C145 18, 162 42, 188 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M35 50 L165 48" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3"/>
+            </svg>
+            <div class="text-xs font-extrabold text-emerald-950">الأستاذ عمر حسان عبره</div>
+            <div class="text-[11px] text-slate-600">المشرف الأكاديمي</div>
+          </div>
+
+          <div class="text-center space-y-1">
+            <svg viewBox="0 0 120 120" class="w-20 h-20 mx-auto" fill="none">
+              <circle cx="60" cy="60" r="52" stroke="#065f46" stroke-width="3" stroke-dasharray="6 3"/>
+              <circle cx="60" cy="60" r="40" stroke="#d97706" stroke-width="2"/>
+              <text x="60" y="54" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">3D AXIS</text>
+              <text x="60" y="72" text-anchor="middle" fill="#b45309" font-size="9" font-weight="700">VERIFIED</text>
+            </svg>
+            <div class="text-[11px] font-bold text-emerald-900">ختم شركة 3D Axis</div>
+          </div>
+        </div>
       </div>
 
-      <div class="flex justify-end gap-2">
+      <div id="certActionsBar" class="no-print hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="window.print()" type="button"
+            class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+            🖨️ طباعة الشهادة فقط
+          </button>
+          <button onclick="downloadCertificateHtml()" type="button"
+            class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm">
+            ⬇️ تنزيل الشهادة
+          </button>
+          <button onclick="copyCertificateVerifyLink()" type="button"
+            class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+            🔗 نسخ رابط التحقق
+          </button>
+        </div>
+        <span id="certActionFeedback" class="text-xs font-bold text-emerald-700"></span>
+      </div>
+
+      <div class="no-print flex justify-end gap-2">
         <button id="submitExamBtn" onclick="submitFinalExam()" type="button"
           class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
           اعتماد النتيجة وإصدار الشهادة
@@ -231,7 +318,7 @@
 
   <script>
     const FREE_LESSONS_LIMIT = 3;
-    const VALID_CODES = ['OMAR-5000', 'OMAR2026', 'TAKIEF-VIP'];
+    const VALID_CODES = ['OMAR-5000', 'OMAR-JAN2027', 'OMAR-FEB2027', 'OMAR-MAR2027', 'OMAR2026', 'TAKIEF-VIP'];
     const STORAGE_KEY = 'omar_ac_course_v1';
 
     const LESSONS = [
@@ -268,7 +355,7 @@
         ],
         photos: [
           { file: 'window_ac.jpg', label: 'مكيف شباك', note: 'وحدة مدمجة تركب في الجدار أو النافذة.' },
-          { file: 'split_indoor (1).jpg', label: 'مكيف سبليت', note: 'فصل الضجيج إلى الخارج.' }
+          { file: 'split_outdoor.jpg', label: 'الوحدة الخارجية للسبليت', note: 'تطرد الحرارة إلى الخارج.' }
         ],
         youtubeQuery: 'الفرق بين مكيف الشباك والسبليت',
         phetUrl: 'https://phet.colorado.edu/sims/html/energy-forms-and-changes/latest/energy-forms-and-changes_ar.html',
@@ -420,10 +507,13 @@
           passedLessons: Array.isArray(saved.passedLessons) ? saved.passedLessons : [],
           unlocked: Boolean(saved.unlocked),
           examPassed: Boolean(saved.examPassed),
-          examScore: saved.examScore || 0
+          examScore: saved.examScore || 0,
+          studentName: saved.studentName || '',
+          certId: saved.certId || '',
+          certDate: saved.certDate || ''
         };
       } catch (e) {
-        return { currentLesson: 1, passedLessons: [], unlocked: false, examPassed: false, examScore: 0 };
+        return { currentLesson: 1, passedLessons: [], unlocked: false, examPassed: false, examScore: 0, studentName: '', certId: '', certDate: '' };
       }
     }
 
@@ -461,7 +551,7 @@
             : 'bg-white hover:bg-emerald-50 text-slate-800 border-emerald-200'
         }`;
 
-        let statusIcon = isPassed ? '✅' : isPayLocked ? '🔑' : isQuizLocked ? '🔒' : '📖';
+        const statusIcon = isPassed ? '✅' : isPayLocked ? '🔑' : isQuizLocked ? '🔒' : '📖';
         btn.innerHTML = `
           <div>
             <div class="text-xs opacity-80 font-bold">الدرس ${lesson.id} ${lesson.id > FREE_LESSONS_LIMIT ? '• مدفوع' : '• مجاني'}</div>
@@ -503,7 +593,7 @@
       container.innerHTML = '';
 
       const photosHtml = lesson.photos.map((p) => {
-        const src = `./${p.file}`;
+        const src = `./images/${p.file}`;
         const fallback = `https://placehold.co/600x400/ecfdf5/065f46?text=${encodeURIComponent(p.label)}`;
         return `
           <div onclick="openLightbox('${src}', '${p.label}', '${p.note}')"
@@ -688,23 +778,24 @@
     ];
 
     function startAvatarSpeech() {
-      const sprite = document.getElementById('avatarSprite');
+      const sprites = [document.getElementById('avatarSprite'), document.getElementById('welcomeAvatarSprite')].filter(Boolean);
       const badge = document.getElementById('speakingBadge');
-      badge.classList.remove('hidden');
+      if (badge) badge.classList.remove('hidden');
       clearInterval(avatarTimer);
       let idx = 0;
       avatarTimer = setInterval(() => {
-        sprite.style.backgroundPosition = SPRITE_FRAMES[idx % SPRITE_FRAMES.length];
+        const pos = SPRITE_FRAMES[idx % SPRITE_FRAMES.length];
+        sprites.forEach((sp) => { sp.style.backgroundPosition = pos; });
         idx++;
       }, 460);
     }
 
     function stopAvatarSpeech() {
       clearInterval(avatarTimer);
-      const sprite = document.getElementById('avatarSprite');
+      const sprites = [document.getElementById('avatarSprite'), document.getElementById('welcomeAvatarSprite')].filter(Boolean);
       const badge = document.getElementById('speakingBadge');
-      badge.classList.add('hidden');
-      sprite.style.backgroundPosition = '0% 0%';
+      if (badge) badge.classList.add('hidden');
+      sprites.forEach((sp) => { sp.style.backgroundPosition = '0% 0%'; });
     }
 
     function openLightbox(src, title, caption) {
@@ -726,10 +817,14 @@
       document.getElementById('unlockModal').classList.add('hidden');
     }
 
+    function normalizeCode(raw) {
+      return (raw || '').trim().toUpperCase().replace(/[\s_]+/g, '-');
+    }
+
     function verifyActivationCode() {
-      const code = document.getElementById('activationInput').value.trim().toUpperCase();
+      const normalized = normalizeCode(document.getElementById('activationInput').value);
       const msg = document.getElementById('activationMsg');
-      if (VALID_CODES.includes(code)) {
+      if (VALID_CODES.includes(normalized)) {
         state.unlocked = true;
         saveState();
         msg.className = 'text-xs font-bold text-emerald-700';
@@ -740,6 +835,57 @@
         msg.className = 'text-xs font-bold text-rose-700';
         msg.textContent = '❌ الكود غير صحيح. تواصل مع الأستاذ عمر حسان عبره.';
       }
+    }
+
+    function renderCertificateUI() {
+      const certBox = document.getElementById('certificatePrintArea');
+      const actionsBar = document.getElementById('certActionsBar');
+      if (!state.examPassed) return;
+      certBox.classList.remove('hidden');
+      actionsBar.classList.remove('hidden');
+      document.getElementById('studentNameInput').value = state.studentName || '';
+      document.getElementById('examScoreText').textContent = `نتيجة الاختبار النهائي: ${state.examScore}%`;
+      document.getElementById('certMetaText').textContent = `رقم التحقق: ${state.certId} • تاريخ الإصدار: ${state.certDate}`;
+    }
+
+    function updateCertState() {
+      state.studentName = document.getElementById('studentNameInput').value.trim();
+      saveState();
+    }
+
+    function getCertificateVerifyUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('cert', state.certId || '3DAXIS-CERT');
+      if (state.studentName) url.searchParams.set('name', state.studentName);
+      if (state.examScore) url.searchParams.set('score', String(state.examScore));
+      return url.toString();
+    }
+
+    function copyCertificateVerifyLink() {
+      const link = getCertificateVerifyUrl();
+      const feedback = document.getElementById('certActionFeedback');
+      const temp = document.createElement('textarea');
+      temp.value = link;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        feedback.textContent = '✅ تم نسخ رابط التحقق';
+      } catch (e) {
+        feedback.textContent = link;
+      }
+      document.body.removeChild(temp);
+    }
+
+    function downloadCertificateHtml() {
+      const name = state.studentName || 'متدرب معتمد';
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>شهادة ${name}</title><style>body{font-family:Cairo,sans-serif;background:#f8fafc;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}.cert{background:#fffbeb;border:6px double #d97706;border-radius:20px;padding:40px;max-width:760px;width:92%;text-align:center}h1{color:#064e3b;margin:8px 0}.name{font-size:28px;font-weight:800;color:#065f46;border-bottom:2px dashed #059669;display:inline-block;padding:6px 24px;margin:14px 0}.meta{color:#475569;font-size:14px}.footer{margin-top:28px;display:flex;justify-content:space-around;font-weight:700;color:#064e3b}</style></head><body><div class="cert"><div>شهادة إتمام دورة تدريبية معتمدة</div><h1>أساسيات واحتراف التكييف والتبريد</h1><div>تُمنح للمتدرب:</div><div class="name">${escapeHtml(name)}</div><div class="meta">النتيجة: ${state.examScore}% • رقم التحقق: ${state.certId} • التاريخ: ${state.certDate}</div><div class="footer"><div>توقيع: الأستاذ عمر حسان عبره</div><div>ختم شركة 3D Axis</div></div></div></body></html>`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `certificate-${state.certId || '3daxis'}.html`;
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     function openFinalExamModal() {
@@ -770,6 +916,8 @@
           `).join('')}
         </div>
       `).join('');
+
+      if (state.examPassed) renderCertificateUI();
     }
 
     function closeExamModal() {
@@ -787,24 +935,52 @@
       if (pct >= 60) {
         state.examPassed = true;
         state.examScore = pct;
+        state.studentName = document.getElementById('studentNameInput').value.trim() || state.studentName || 'متدرب معتمد';
+        state.certId = state.certId || `3DAXIS-${Date.now().toString(36).toUpperCase()}`;
+        state.certDate = state.certDate || new Date().toLocaleDateString('ar-EG');
         saveState();
-        document.getElementById('certificateBox').classList.remove('hidden');
-        document.getElementById('examScoreText').textContent = `نتيجة الاختبار النهائي: ${pct}% (${correct} من ${FINAL_EXAM.length})`;
+        renderCertificateUI();
       } else {
         appendAssistantMessage(`⚠️ نتيجتك ${pct}%. تحتاج 60% على الأقل لإصدار الشهادة.`);
       }
     }
 
+    function checkUrlCertificateVerification() {
+      const params = new URLSearchParams(window.location.search);
+      const cert = params.get('cert');
+      if (!cert) return;
+      state.examPassed = true;
+      state.certId = cert;
+      state.studentName = params.get('name') || state.studentName || 'متدرب معتمد';
+      state.examScore = Number(params.get('score') || state.examScore || 100);
+      state.certDate = state.certDate || new Date().toLocaleDateString('ar-EG');
+      startCourseFromWelcome();
+      openFinalExamModal();
+      renderCertificateUI();
+    }
+
     function resetProgress() {
-      state = { currentLesson: 1, passedLessons: [], unlocked: false, examPassed: false, examScore: 0 };
+      state = { currentLesson: 1, passedLessons: [], unlocked: false, examPassed: false, examScore: 0, studentName: '', certId: '', certDate: '' };
       saveState();
       renderSidebar();
       renderLessonView(1);
     }
 
+    function startCourseFromWelcome() {
+      const welcome = document.getElementById('welcomeScreen');
+      const workspace = document.getElementById('courseWorkspace');
+      if (welcome) welcome.classList.add('hidden');
+      if (workspace) {
+        workspace.classList.remove('hidden');
+        workspace.classList.add('flex');
+      }
+      speakText('أهلاً بك في دورة التكييف والتبريد الشاملة بإشراف الأستاذ عمر حسان عبره.');
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       renderSidebar();
       renderLessonView(state.currentLesson <= FREE_LESSONS_LIMIT || state.unlocked ? state.currentLesson : 1);
+      checkUrlCertificateVerification();
     });
   </script>
 </body>
