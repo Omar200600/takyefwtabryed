@@ -36,22 +36,28 @@
 
     /* طباعة الشهادة فقط على صفحة واحدة نظيفة */
     @media print {
+      @page { size: A4 landscape; margin: 10mm; }
       body * { visibility: hidden !important; }
       #certificatePrintArea, #certificatePrintArea * { visibility: visible !important; }
       #certificatePrintArea {
         position: fixed !important;
         inset: 0 !important;
         width: 100% !important;
-        height: 100% !important;
+        height: auto !important;
+        max-height: 100% !important;
         margin: 0 !important;
-        padding: 24px !important;
-        background: #fff !important;
-        border: 6px double #d97706 !important;
-        border-radius: 16px !important;
+        padding: 28px 36px !important;
+        background: #fffbeb !important;
+        border: 8px double #b45309 !important;
+        outline: 3px solid #065f46 !important;
+        outline-offset: -14px !important;
+        border-radius: 18px !important;
         box-shadow: none !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: center !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
       .no-print { display: none !important; }
     }
@@ -378,7 +384,7 @@
           { file: 'central_vrf.jpg', label: 'وحدات VRF مركزية', note: 'تحكم ذكي لعدة مناطق.' }
         ],
         youtubeQuery: 'شرح التكييف المركزي VRF والدكت',
-        phetUrl: 'https://phet.colorado.edu/sims/html/heat-transfer/latest/heat-transfer_en.html',
+        phetUrl: 'https://phet.colorado.edu/sims/html/energy-forms-and-changes/latest/energy-forms-and-changes_ar.html',
         quiz: {
           q: 'أين يُفضل استخدام أنظمة التكييف المركزي VRF؟',
           options: ['المباني الكبيرة والمنشآت', 'حقيبة اليد', 'مصابيح الإنارة'],
@@ -418,7 +424,7 @@
           { file: 'fridge_coils.jpg', label: 'الشبكة الخلفية', note: 'تطرد الحرارة إلى المطبخ.' }
         ],
         youtubeQuery: 'أعطال الثلاجات المنزلية وإصلاحها',
-        phetUrl: 'https://phet.colorado.edu/sims/html/reversible-reactions/latest/reversible-reactions_en.html',
+        phetUrl: 'https://phet.colorado.edu/sims/html/states-of-matter-basics/latest/states-of-matter-basics_ar.html',
         quiz: {
           q: 'ماذا يسبب تراكم الغبار على الشبكة الخلفية للثلاجة؟',
           options: ['ضعف طرد الحرارة وزيادة الكهرباء', 'تجميد الماء فوراً', 'إلغاء الحاجة للضاغط'],
@@ -593,12 +599,16 @@
       container.innerHTML = '';
 
       const photosHtml = lesson.photos.map((p) => {
-        const src = `./images/${p.file}`;
+        const primarySrc = `./${p.file}`;
+        const nestedSrc = `./images/${p.file}`;
         const fallback = `https://placehold.co/600x400/ecfdf5/065f46?text=${encodeURIComponent(p.label)}`;
         return `
-          <div onclick="openLightbox('${src}', '${p.label}', '${p.note}')"
+          <div onclick="openLightbox(this.querySelector('img').currentSrc || '${primarySrc}', '${p.label}', '${p.note}')"
             class="cursor-pointer bg-slate-50 border border-emerald-200 rounded-xl overflow-hidden hover:shadow-md transition">
-            <img src="${src}" alt="${p.label}" onerror="this.onerror=null;this.src='${fallback}';"
+            <img src="${primarySrc}" alt="${p.label}"
+              data-nested="${nestedSrc}"
+              data-fallback="${fallback}"
+              onerror="if (!this.dataset.triedNested) { this.dataset.triedNested = '1'; this.src = this.dataset.nested; } else if (!this.dataset.triedFallback) { this.dataset.triedFallback = '1'; this.src = this.dataset.fallback; }"
               class="w-full h-40 object-cover bg-slate-200" />
             <div class="p-2.5">
               <div class="font-bold text-xs text-emerald-900">${p.label}</div>
@@ -879,7 +889,7 @@
 
     function downloadCertificateHtml() {
       const name = state.studentName || 'متدرب معتمد';
-      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>شهادة ${name}</title><style>body{font-family:Cairo,sans-serif;background:#f8fafc;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}.cert{background:#fffbeb;border:6px double #d97706;border-radius:20px;padding:40px;max-width:760px;width:92%;text-align:center}h1{color:#064e3b;margin:8px 0}.name{font-size:28px;font-weight:800;color:#065f46;border-bottom:2px dashed #059669;display:inline-block;padding:6px 24px;margin:14px 0}.meta{color:#475569;font-size:14px}.footer{margin-top:28px;display:flex;justify-content:space-around;font-weight:700;color:#064e3b}</style></head><body><div class="cert"><div>شهادة إتمام دورة تدريبية معتمدة</div><h1>أساسيات واحتراف التكييف والتبريد</h1><div>تُمنح للمتدرب:</div><div class="name">${escapeHtml(name)}</div><div class="meta">النتيجة: ${state.examScore}% • رقم التحقق: ${state.certId} • التاريخ: ${state.certDate}</div><div class="footer"><div>توقيع: الأستاذ عمر حسان عبره</div><div>ختم شركة 3D Axis</div></div></div></body></html>`;
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>شهادة ${escapeHtml(name)}</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Cairo,sans-serif;background:#f1f5f9;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0}.cert{background:linear-gradient(135deg,#fffbeb 0%,#ffffff 55%,#ecfdf5 100%);border:8px double #b45309;outline:3px solid #065f46;outline-offset:-14px;border-radius:20px;padding:36px 44px;max-width:920px;width:95%;text-align:center;box-shadow:0 16px 40px rgba(15,23,42,.12)}.badge{display:inline-block;background:#064e3b;color:#fde68a;padding:6px 18px;border-radius:999px;font-size:13px;font-weight:700}h1{color:#064e3b;margin:14px 0 6px;font-size:30px}.name{font-size:28px;font-weight:800;color:#065f46;border-bottom:2px dashed #059669;display:inline-block;padding:6px 28px;margin:12px 0}.meta{color:#334155;font-size:14px;margin-top:8px}.footer{margin-top:28px;padding-top:18px;border-top:1px solid #d97706;display:flex;justify-content:space-around;align-items:center;gap:20px;font-weight:700;color:#064e3b}.seal{width:96px;height:96px;border:3px dashed #065f46;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#065f46;font-size:12px;line-height:1.25}.seal span{color:#b45309;font-size:10px}</style></head><body><div class="cert"><div class="badge">شهادة إتمام دورة تدريبية معتمدة</div><h1>أساسيات واحتراف التكييف والتبريد</h1><div class="meta">المنصة التفاعلية — بإشراف الأستاذ عمر حسان عبره • واتساب: 967737219181</div><div>تُمنح هذه الشهادة تقديراً لاجتياز المتدرب:</div><div class="name">${escapeHtml(name)}</div><div class="meta">النتيجة النهائية: <strong>${state.examScore}%</strong> • رقم التحقق: <strong>${escapeHtml(state.certId || '3DAXIS-CERT')}</strong> • تاريخ الإصدار: <strong>${escapeHtml(state.certDate || '')}</strong></div><div class="footer"><div><svg viewBox="0 0 200 60" width="150" height="44" fill="none"><path d="M12 42 C32 14, 48 52, 72 28 C88 12, 100 46, 126 30 C145 18, 162 42, 188 26" stroke="#064e3b" stroke-width="2.6" stroke-linecap="round"/><path d="M35 50 L165 48" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3"/></svg><div>الأستاذ عمر حسان عبره</div><small>المشرف الأكاديمي</small></div><div class="seal"><strong>3D AXIS</strong><span>VERIFIED</span><small>ختم رسمي</small></div></div></div></body></html>`;
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
